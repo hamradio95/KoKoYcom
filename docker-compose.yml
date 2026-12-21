@@ -1,0 +1,11 @@
+services:
+  icr8500-studio:
+    build: .
+    container_name: koko-icr8500-studio
+    network_mode: host
+    privileged: true
+    restart: unless-stopped
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - /dev/snd:/dev/snd
+      - ./backup_ok:/app/backup_ok
