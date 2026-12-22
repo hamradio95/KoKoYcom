@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rx_agent.py — Agent remote IC-R8500 (raspberrypi 192.168.X.X)
+# rx_agent.py — Agent remote IC-R8500 (kokoblack 192.168.2.24)
 # API: /health /api/status /api/tune /api/step /api/sql /api/audio /api/spec
 import subprocess, threading, time, os, json, re
 from flask import Flask, request, jsonify, Response
@@ -13,11 +13,26 @@ def cors(resp):
     return resp
 
 PORT = 8090
-TTY = os.environ.get("RX_TTY", "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_XXXXXXXX-if00-port0")
+TTY = os.environ.get("RX_TTY", "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AG15H52P-if00-port0")
 MODEL = os.environ.get("RX_MODEL", "3042")   # IC-R8500 = RIG_MODEL_ICR8500 (rigctl -l)
 RTL = os.environ.get("RTL_FREQ", "")          # frequence forcee rtl_fm (vide = suit la radio)
 _lock = threading.Lock()
-_state = {"freq": 0, "mode": "NFM", "sql": -100, "step": 12500}
+_state = {"freq": 0, "mode": "NFM", "sql": -100, "step": 12500, "af": 50}
+_STATE_F = "/dev/shm/rx_state.json"
+
+def _load_state():
+    try:
+        d = json.load(open(_STATE_F))
+        for k in ("sql", "af", "step", "mode"):
+            if k in d: _state[k] = d[k]
+    except Exception: pass
+
+def _save_state():
+    try:
+        json.dump({k: _state.get(k) for k in ("sql", "af", "step", "mode")}, open(_STATE_F, "w"))
+    except Exception: pass
+
+_load_state()
 
 import collections as _col
 _bus_on = [False]
@@ -82,6 +97,18 @@ def health():
     return jsonify(ok=True, freq=_state.get("freq", 0), model=MODEL, tty=TTY,
                    radio=bool(_state.get("radio")))
 
+
+@app.route("/api/sound")
+def sound_cfg():
+    m = request.args.get("m")
+    t = request.args.get("test")
+    if m in ("off", "bips", "morse", "voix"):
+        open("/home/koko/sound_mode.txt", "w").write(m)
+    if t:
+        subprocess.Popen(["python3", "/home/koko/kokorig_sound.py", t])
+    cur = open("/home/koko/sound_mode.txt").read().strip() if os.path.exists("/home/koko/sound_mode.txt") else "bips"
+    return jsonify(ok=True, mode=cur)
+
 @app.route("/api/status")
 def status():
     rf = radio_freq()
@@ -130,14 +157,14 @@ def sql():
     try: v = int(float(request.args.get("v", "-100")))
     except Exception: v = -100
     with _lock:
-        out = rigctl("l RIG_LEVEL_SQL", str(v)); _state["sql"] = v
+        out = rigctl("l RIG_LEVEL_SQL", str(v)); _state["sql"] = v; _save_state()
     return jsonify(ok=True, sql=v, cat=out[:80])
 
 @app.route("/api/vol")
 def vol():
     try: v = int(float(request.args.get("v", "50")))
     except Exception: v = 50
-    out = rigctl("l RIG_LEVEL_AF", str(v))
+    out = rigctl("l RIG_LEVEL_AF", str(v)); _state["af"] = v; _save_state()
     return jsonify(ok=True, af=v, cat=out[:80])
 
 
@@ -150,7 +177,7 @@ def dab_ctrl():
         except Exception: pass
         _dab_proc[0] = None
     if not ch or ch == "STOP":
-        subprocess.run(["systemctl", "start", "wf-stream.service"], check=False)
+        open("/dev/shm/dec_mode.txt","w").write("dmr"); subprocess.run(["systemctl", "restart", "wf-stream.service", "dec-worker.service"], check=False)
         return jsonify(ok=True, dab="STOP")
     subprocess.run(["systemctl", "stop", "wf-stream.service"], check=False)
     time.sleep(0.5)
@@ -387,7 +414,7 @@ def index():
 
 # ==================== ICOM IC-706 (Pilote CI-V direct ultra-rapide 0x4E) ====================
 import serial as _ser
-TTY706 = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_XXXXXXXX-if00-port0"
+TTY706 = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AG15H52P-if00-port0"
 SPD706 = 19200
 ADDR706 = 0x4E
 _st706 = {"freq": 145500000, "mode": "NFM", "sql": -100, "ptt": False, "radio": False}
@@ -602,7 +629,7 @@ def mixer_mumble():
     act = request.args.get("act", "")
     subprocess.run(["pkill", "-f", "mumble://"])
     if act == "start":
-        subprocess.Popen("sudo -u koko DISPLAY=:0 nohup mumble mumble://KoKo_MP3@192.168.X.X:64738 >/dev/null 2>&1 &", shell=True)
+        subprocess.Popen("sudo -u koko DISPLAY=:0 nohup mumble mumble://KoKo_MP3@192.168.2.23:64738 >/dev/null 2>&1 &", shell=True)
     time.sleep(0.015)
     return jsonify(ok=True, mumble=_mumble_running())
 
@@ -695,7 +722,7 @@ def rig_full():
 @app.route("/api/rig/af")
 def rig_af():
     v = max(0, min(100, int(request.args.get("v", 50))))
-    _state["af"] = v
+    _state["af"] = v; _save_state()
     rigctl("L", "AF", f"{v/100.0:.2f}", timeout=2)
     return jsonify(ok=True, af=v)
 
@@ -839,7 +866,7 @@ def dl_app(fn):
 
 @app.route("/api/sys/restart")
 def sys_rst():
-    subprocess.Popen(["bash", "-c", "systemctl restart wf-stream.service mumble-hq.service"])
+    subprocess.Popen(["bash", "-c", "rm -f /dev/shm/wf_spectrum_off /dev/shm/wf_audio_off; systemctl stop wf-stream.service dec-worker.service; pkill -9 rtl_tcp; sleep 1; systemctl restart rtl_tcp.service; sleep 2; systemctl restart wf-stream.service dec-worker.service mumble-hq.service"])
     return jsonify(ok=True)
 
 
@@ -1016,7 +1043,7 @@ def _boot_init_101_1():
     time.sleep(2.0)
     try:
         if os.path.exists("/dev/shm/wf_spectrum_off"): os.remove("/dev/shm/wf_spectrum_off")
-        subprocess.run(["systemctl", "start", "wf-stream.service"], check=False)
+        open("/dev/shm/dec_mode.txt","w").write("dmr"); subprocess.run(["systemctl", "restart", "wf-stream.service", "dec-worker.service"], check=False)
         rigctl("F", "101100000")
         rigctl("M", "WFM", "0")
         _state["freq"] = 101100000

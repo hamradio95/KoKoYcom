@@ -124,7 +124,7 @@ canvas{display:block;width:100%;cursor:crosshair}#fft{height:130px;border-bottom
 </style>
 <style id="fix-stack-layout">
 body { display:block !important; }
-body > div, .bar, .rig, .sdr, #pro-mixer { display:block !important; width:100% !important; max-width:1180px !important; margin:8px auto !important; clear:both !important; box-sizing:border-box !important; }
+body > div, .bar, .rig, .sdr, #pro-mixer { display:block !important; width:100% !important; max-width:100% !important; margin:8px auto !important; clear:both !important; box-sizing:border-box !important; }
 .bar { display:flex !important; }
 </style>
 <style id="universal-resp-css">
@@ -171,7 +171,7 @@ document.querySelectorAll('button.mb').forEach(b=>b.addEventListener('click', ()
 }));
 </script>
 <style id="clean-1x-css">
-#rig-vfo-knobs, #mon-outer-box, #rig-box, .bar, .sdr { width: 100% !important; max-width: 1180px !important; box-sizing: border-box !important; }
+#rig-vfo-knobs, #mon-outer-box, #rig-box, .bar, .sdr { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
 .strip > div:last-child { margin-top: auto !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; min-height: 28px !important; }
 body.opt-mode #dmr-in-box, body.opt-mode #dec-tb { display: none !important; }
 </style>
@@ -200,7 +200,7 @@ setTimeout(()=>{
 
 <style id="master-ui-v10">
 body { display: flex !important; flex-direction: column !important; align-items: center !important; }
-#top-nav-tabs { position: sticky !important; top: 0 !important; z-index: 999 !important; background: #070a0f !important; padding: 6px 0 !important; width: 100% !important; max-width: 1180px !important; display: flex !important; gap: 8px !important; }
+#top-nav-tabs { position: sticky !important; top: 0 !important; z-index: 999 !important; background: #070a0f !important; padding: 6px 0 !important; width: 100% !important; max-width: 100% !important; display: flex !important; gap: 8px !important; }
 body:not(.opt-mode) .bar button:nth-last-child(-n+2) { display: none !important; }
 body.opt-mode .bar button:nth-last-child(-n+2) { display: inline-flex !important; }
 #rig-vfo-knobs { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; padding: 8px 14px !important; }
@@ -226,7 +226,7 @@ body.opt-mode #rig-box, body.opt-mode #rig-opt-box, body.opt-mode #blk-A5, body.
 html, body { margin: 0 !important; padding: 0 6px !important; background: #070a0f !important; overflow-x: hidden !important; }
 #top-nav-tabs, .bar, #rig-box, #rig-vfo-knobs, .sdr, #blk-A5, #mon-outer-box, #blk-A6, #blk-B5, #cfg-panel, #wiki-pro-box, #dev-resume-box,
 body > div {
-  width: 100% !important; max-width: 1180px !important; box-sizing: border-box !important;
+  width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
   margin-left: auto !important; margin-right: auto !important;
 }
 #top-nav-tabs {
@@ -242,7 +242,7 @@ body > div {
 <style id="force-identical-width">
 body > * {
   width: 100% !important;
-  max-width: 1180px !important;
+  max-width: 100% !important;
   min-width: 0 !important;
   margin-left: auto !important;
   margin-right: auto !important;
@@ -335,18 +335,18 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
 })();
 </script>
 </head><body>
-<div style="max-width:1180px;margin:8px auto;background:#111622;border:1px solid #2b3446;border-radius:8px;padding:8px 12px;font-family:monospace">
+<div style="max-width:100%;margin:8px auto;background:#111622;border:1px solid #2b3446;border-radius:8px;padding:8px 12px;font-family:monospace">
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div style="display:flex;gap:8px;align-items:center">
       <button class="mb on" style="width:auto;padding:5px 12px;margin:0" onclick="document.getElementById('cfg-panel').style.setProperty('display','none','important')">📻 POSTE &amp; CONSOLE STUDIO</button>
       <button class="mb bl" style="width:auto;padding:5px 12px;margin:0" onclick="document.getElementById('cfg-panel').style.setProperty('display','block','important')">⚙️ CONFIG / CLIENT MUMBLE</button>
     </div>
-</div></div><div id="cfg-panel" style="max-width:1180px;margin:8px auto;background:#0d111a;border:1px solid #38bdf8;border-radius:8px;padding:12px;font-family:monospace;color:#e2e8f0">
+</div></div><div id="cfg-panel" style="max-width:100%;margin:8px auto;background:#0d111a;border:1px solid #38bdf8;border-radius:8px;padding:12px;font-family:monospace;color:#e2e8f0">
   
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:11px">
     <div style="background:#080b12;border:1px solid #1e293b;padding:8px;border-radius:5px">
       <b style="color:#4ade80">🎙️ CLIENT MUMBLE (OPUS 64 kbps)</b><br><br>
-      Serveur : <input id="mb-host" value="192.168.X.X" style="width:110px;background:#111827;color:#fff;border:1px solid #334155"> Port : <input id="mb-port" value="64738" style="width:55px;background:#111827;color:#fff;border:1px solid #334155"><br><br>
+      Serveur : <input id="mb-host" value="192.168.2.23" style="width:110px;background:#111827;color:#fff;border:1px solid #334155"> Port : <input id="mb-port" value="64738" style="width:55px;background:#111827;color:#fff;border:1px solid #334155"><br><br>
       Pseudo : <input id="mb-user" value="IC-R8500_Studio" style="width:120px;background:#111827;color:#fff;border:1px solid #334155"> Salon : <input id="mb-chan" value="Root" style="width:80px;background:#111827;color:#fff;border:1px solid #334155"><br><br>
       <button class="btn" style="background:#14532d;color:#4ade80;padding:4px 8px" onclick="fetch((typeof API!=='undefined'?API:'')+'/api/mixer/mb_ctrl?a=start')">▶ CONNECTER</button>
       <button class="btn" style="background:#7f1d1d;color:#fca5a5;padding:4px 8px" onclick="fetch((typeof API!=='undefined'?API:'')+'/api/mixer/mb_ctrl?a=stop')">⏹ COUPER</button>
@@ -361,7 +361,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
     </div><div style="margin-top:10px;background:#080b12;border:1px solid #1e293b;padding:10px;border-radius:5px;font-size:10.5px;line-height:1.45;color:#cbd5e1">
   <b style="color:#facc15"><div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:11px">
   <div style="background:#080b12;border:1px solid #1e293b;padding:8px;border-radius:5px">
-    <b style="color:#4ade80">👥 SALONS &amp; CONNECTÉS MUMBLE (192.168.X.X)</b>
+    <b style="color:#4ade80">👥 SALONS &amp; CONNECTÉS MUMBLE (192.168.2.23)</b>
     <div id="mb-rooms-box" style="margin-top:6px;color:#cbd5e1">Chargement des salons et utilisateurs...</div>
   </div>
   <div style="background:#080b12;border:1px solid #1e293b;padding:8px;border-radius:5px">
@@ -403,7 +403,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
 </div>
 </div>
 
-<div id="wiki-pro-box" style="max-width:1180px;margin:10px auto;border:2px solid #38bdf8!important;background:#080b12;border:1px solid #38bdf8;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;line-height:1.55;color:#cbd5e1">
+<div id="wiki-pro-box" style="max-width:100%;margin:10px auto;border:2px solid #38bdf8!important;background:#080b12;border:1px solid #38bdf8;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;line-height:1.55;color:#cbd5e1">
   
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px">
     
@@ -411,7 +411,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
     
   </div>
 </div>
-<div id="dev-resume-box" style="max-width:1180px;margin:10px auto;border:2px solid #38bdf8!important;background:#090d16;border:1px solid #facc15;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;line-height:1.5;color:#e2e8f0">
+<div id="dev-resume-box" style="max-width:100%;margin:10px auto;border:2px solid #38bdf8!important;background:#090d16;border:1px solid #facc15;border-radius:6px;padding:12px;font-family:monospace;font-size:11px;line-height:1.5;color:#e2e8f0">
   
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
     
@@ -419,8 +419,8 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
     
   </div>
 </div>
-<div class="bar" style="max-width:1180px;margin:6px auto"><div><span class="dot" id="dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e"></span><strong id="stTxt">RIG/CTRL EN LIGNE</strong> | Mumble Audio: <b style="color:#2ecc71">Sound Blaster MP3+</b></div><div style="display:flex;gap:8px"><button class="tb" style="border-color:#f59e0b;color:#facc15" onclick="fetch((typeof API!=='undefined'?API:'')+'/api/sys/restart');setTimeout(()=>location.reload(),3200)">🔄 RELANCER SDR &amp; AUDIO</button><button class="tb on" id="bPh" onclick="document.getElementById('rig-photo-layer').style.display='block';document.getElementById('rig-svg-layer').style.display='none';this.classList.add('on');document.getElementById('bDr').classList.remove('on')">Mode Photo</button><button class="tb" id="bDr" onclick="document.getElementById('rig-photo-layer').style.display='none';document.getElementById('rig-svg-layer').style.display='block';this.classList.add('on');document.getElementById('bPh').classList.remove('on')">Mode Dessin</button></div></div>
-<div class="rig" id="rig-box" style="position:relative!important;display:block!important;max-width:1180px!important;width:100%!important;aspect-ratio:1380/510!important;margin:6px auto!important;padding:0!important;background:url('/icr8500_clean.png') center/100% 100% no-repeat;border:0!important;border-radius:6px!important;overflow:hidden!important">
+<div class="bar" style="max-width:100%;margin:6px auto"><div><span class="dot" id="dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e"></span><strong id="stTxt">RIG/CTRL EN LIGNE</strong> | Mumble Audio: <b style="color:#2ecc71">Sound Blaster MP3+</b></div><div style="display:flex;gap:8px"><button class="tb" style="border-color:#f59e0b;color:#facc15" onclick="fetch((typeof API!=='undefined'?API:'')+'/api/sys/restart');setTimeout(()=>location.reload(),3200)">🔄 RELANCER SDR &amp; AUDIO</button><button class="tb on" id="bPh" onclick="document.getElementById('rig-photo-layer').style.display='block';document.getElementById('rig-svg-layer').style.display='none';this.classList.add('on');document.getElementById('bDr').classList.remove('on')">Mode Photo</button><button class="tb" id="bDr" onclick="document.getElementById('rig-photo-layer').style.display='none';document.getElementById('rig-svg-layer').style.display='block';this.classList.add('on');document.getElementById('bPh').classList.remove('on')">Mode Dessin</button></div></div>
+<div class="rig" id="rig-box" style="position:relative!important;display:block!important;max-width:100%!important;width:100%!important;aspect-ratio:1380/510!important;margin:6px auto!important;padding:0!important;background:url('/icr8500_clean.png') center/100% 100% no-repeat;border:0!important;border-radius:6px!important;overflow:hidden!important">
   <img id="rig-photo-layer" src="icr8500_clean.png" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"><svg id="rig-svg-layer" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 510" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;display:none;pointer-events:none"><rect x="2" y="2" width="1376" height="506" rx="10" fill="#262930" stroke="#111" stroke-width="4"/><text x="34" y="58" fill="#fff" font-family="sans-serif" font-size="26" font-weight="900">KoKoYCOM</text><rect x="172" y="45" width="894" height="162" rx="12" fill="#171a21" stroke="#64748b" stroke-width="3"/><rect x="186" y="68" width="242" height="104" rx="4" fill="#f5a614"/><rect x="463" y="68" width="561" height="118" rx="4" fill="#f5a614"/><circle cx="76" cy="272" r="22" fill="#111" stroke="#94a3b8" stroke-width="3"/><circle cx="76" cy="364" r="22" fill="#111" stroke="#94a3b8" stroke-width="3"/><circle cx="76" cy="454" r="24" fill="#111" stroke="#94a3b8" stroke-width="3"/><circle cx="220" cy="435" r="42" fill="#181b20" stroke="#64748b" stroke-width="3"/><circle cx="358" cy="435" r="42" fill="#181b20" stroke="#64748b" stroke-width="3"/><circle cx="496" cy="435" r="42" fill="#181b20" stroke="#64748b" stroke-width="3"/><circle cx="883" cy="360" r="134" fill="#181b20" stroke="#64748b" stroke-width="3"/><circle cx="1285" cy="450" r="34" fill="#181b20" stroke="#64748b" stroke-width="3"/><g fill="#333945" stroke="#64748b" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle"><rect x="34" y="84" width="94" height="36" rx="4"/><text x="81" y="106" fill="#fff" stroke="none">POWER</text><rect x="34" y="140" width="94" height="32" rx="4"/><text x="81" y="160" fill="#fff" stroke="none">SLEEP</text><rect x="155" y="252" width="92" height="36" rx="4"/><text x="201" y="274" fill="#fff" stroke="none">WFM</text><rect x="258" y="252" width="92" height="36" rx="4"/><text x="304" y="274" fill="#fff" stroke="none">FM</text><rect x="361" y="252" width="92" height="36" rx="4"/><text x="407" y="274" fill="#fff" stroke="none">AM</text><rect x="464" y="252" width="92" height="36" rx="4"/><text x="510" y="274" fill="#fff" stroke="none">SSB/CW</text><rect x="155" y="306" width="92" height="36" rx="4"/><text x="201" y="328" fill="#fff" stroke="none">NB/AFC</text><rect x="258" y="306" width="92" height="36" rx="4"/><text x="304" y="328" fill="#fff" stroke="none">AGC</text><rect x="361" y="306" width="92" height="36" rx="4"/><text x="407" y="328" fill="#fff" stroke="none">10dB</text><rect x="464" y="306" width="92" height="36" rx="4"/><text x="510" y="328" fill="#fff" stroke="none">20dB</text><rect x="624" y="240" width="84" height="40" rx="4"/><text x="666" y="264" fill="#fff" stroke="none">TS +</text><rect x="624" y="294" width="84" height="40" rx="4"/><text x="666" y="318" fill="#fff" stroke="none">TS -</text><rect x="624" y="350" width="84" height="40" rx="4"/><text x="666" y="374" fill="#fff" stroke="none">LOCK</text><rect x="624" y="406" width="84" height="40" rx="4"/><text x="666" y="430" fill="#fff" stroke="none">APF</text><rect x="1080" y="44" width="62" height="40" rx="4"/><text x="1111" y="68" fill="#fff" stroke="none">1 QZ</text><rect x="1150" y="44" width="62" height="40" rx="4"/><text x="1181" y="68" fill="#fff" stroke="none">2 ABC</text><rect x="1220" y="44" width="62" height="40" rx="4"/><text x="1251" y="68" fill="#fff" stroke="none">3 DEF</text><rect x="1290" y="44" width="62" height="40" rx="4"/><text x="1321" y="68" fill="#fff" stroke="none">M-CH</text><rect x="1080" y="94" width="62" height="40" rx="4"/><text x="1111" y="118" fill="#fff" stroke="none">4 GHI</text><rect x="1150" y="94" width="62" height="40" rx="4"/><text x="1181" y="118" fill="#fff" stroke="none">5 JKL</text><rect x="1220" y="94" width="62" height="40" rx="4"/><text x="1251" y="118" fill="#fff" stroke="none">6 MNO</text><rect x="1290" y="94" width="62" height="40" rx="4"/><text x="1321" y="118" fill="#fff" stroke="none">BANK+</text><rect x="1080" y="144" width="62" height="40" rx="4"/><text x="1111" y="168" fill="#fff" stroke="none">7 PRS</text><rect x="1150" y="144" width="62" height="40" rx="4"/><text x="1181" y="168" fill="#fff" stroke="none">8 TUV</text><rect x="1220" y="144" width="62" height="40" rx="4"/><text x="1251" y="168" fill="#fff" stroke="none">9 WXY</text><rect x="1290" y="144" width="62" height="40" rx="4"/><text x="1321" y="168" fill="#fff" stroke="none">BANK-</text><rect x="1080" y="194" width="62" height="40" rx="4"/><text x="1111" y="218" fill="#fff" stroke="none">.</text><rect x="1150" y="194" width="62" height="40" rx="4"/><text x="1181" y="218" fill="#fff" stroke="none">0</text><rect x="1220" y="194" width="62" height="40" rx="4"/><text x="1251" y="218" fill="#fff" stroke="none">CE</text><rect x="1290" y="194" width="62" height="40" rx="4"/><text x="1321" y="218" fill="#fff" stroke="none">ENT</text><rect x="1080" y="264" width="62" height="36" rx="4"/><text x="1111" y="286" fill="#fff" stroke="none">MEMO</text><rect x="1150" y="264" width="62" height="36" rx="4"/><text x="1181" y="286" fill="#fff" stroke="none">PROG</text><rect x="1220" y="264" width="62" height="36" rx="4"/><text x="1251" y="286" fill="#fff" stroke="none">AUTO</text><rect x="1290" y="264" width="62" height="36" rx="4"/><text x="1321" y="286" fill="#fff" stroke="none">PRIO</text><rect x="1080" y="310" width="62" height="36" rx="4"/><text x="1111" y="332" fill="#fff" stroke="none">SEL</text><rect x="1150" y="310" width="62" height="36" rx="4"/><text x="1181" y="332" fill="#fff" stroke="none">SKIP</text><rect x="1220" y="310" width="62" height="36" rx="4"/><text x="1251" y="332" fill="#fff" stroke="none">VSC</text><rect x="1290" y="310" width="62" height="36" rx="4"/><text x="1321" y="332" fill="#fff" stroke="none">DLY</text><rect x="1080" y="356" width="62" height="36" rx="4"/><text x="1111" y="378" fill="#fff" stroke="none">M-SET</text><rect x="1150" y="356" width="62" height="36" rx="4"/><text x="1181" y="378" fill="#fff" stroke="none">BANK</text><rect x="1220" y="356" width="62" height="36" rx="4"/><text x="1251" y="378" fill="#fff" stroke="none">M-CL</text><rect x="1290" y="356" width="62" height="36" rx="4"/><text x="1321" y="378" fill="#fff" stroke="none">MW</text></g></svg><div class="lcd" style="z-index:2;position:absolute;left:13.48%;top:13.33%;width:17.54%;height:20.39%!important;padding:0!important;background:#f5a614!important;border:0!important;box-shadow:none!important"><svg viewBox="0 0 220 115" style="width:100%;height:100%;display:block"><path d="M 22 58 Q 110 24 198 58" fill="none" stroke="#1a1100" stroke-width="2.2"/><path d="M 118 39 Q 158 43 198 58" fill="none" stroke="#b91c1c" stroke-width="2.8"/><text x="14" y="64" font-size="9" font-weight="900" fill="#1a1100">S</text><text x="26" y="48" font-size="8.5" font-weight="900" fill="#1a1100">1</text><text x="48" y="41" font-size="8.5" font-weight="900" fill="#1a1100">3</text><text x="72" y="36" font-size="8.5" font-weight="900" fill="#1a1100">5</text><text x="95" y="34" font-size="8.5" font-weight="900" fill="#1a1100">7</text><text x="116" y="34" font-size="8.5" font-weight="900" fill="#1a1100">9</text><text x="134" y="37" font-size="8.5" font-weight="900" fill="#b91c1c">+20</text><text x="162" y="43" font-size="8.5" font-weight="900" fill="#b91c1c">+40</text><text x="186" y="51" font-size="8.5" font-weight="900" fill="#b91c1c">+60dB</text><line x1="36" y1="74" x2="184" y2="74" stroke="#1a1100" stroke-width="1.2"/><text x="36" y="84" font-size="7.5" font-weight="900" fill="#1a1100">SIGNAL</text><text x="148" y="84" font-size="7.5" font-weight="900" fill="#1a1100">CENTER</text><g id="ndl" style="transform-origin:110px 108px;transform:rotate(-38deg)"><line x1="110" y1="108" x2="110" y2="28" stroke="#1a1100" stroke-width="2.3" stroke-linecap="round"/></g><path d="M 92 115 A 18 18 0 0 1 128 115 Z" fill="#181b20"/></svg></div>
   <div class="lcd" style="z-index:2;position:absolute;left:33.55%;top:13.33%;width:40.65%;height:23.14%!important;border-radius:4px!important;overflow:hidden!important;padding:2px 6px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;justify-content:space-between"><div id="lcd8500-host" style="position:absolute;inset:0;z-index:5;pointer-events:none"></div>
     <div id="lcd-modes" style="display:flex;justify-content:space-between;font:900 clamp(5.5px,0.85vw,8px) monospace"><span class="m-off" data-md="FM">FM</span><span class="m-off" data-md="USB">USB</span><span class="m-off" data-md="LSB">LSB</span><span class="m-off" data-md="CW">CW</span><span class="m-off" data-md="AM">AM</span><span class="m-on" data-md="WFM">WFM</span><span class="m-off" data-md="MEMO">MEMO</span><span class="m-off" data-md="SCAN">SCAN</span></div>
@@ -432,20 +432,101 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
   <div id="dial" style="position:absolute;left:53.8%;top:44.0%;width:20.4%;height:53.0%;border-radius:50%;cursor:grab"></div>
   <div style="position:absolute;left:78.1%;top:8.2%;width:20.4%;height:39.5%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,1fr);gap:4px"><button onclick="kp('1')" style="opacity:0;cursor:pointer"></button><button onclick="kp('2')" style="opacity:0;cursor:pointer"></button><button onclick="kp('3')" style="opacity:0;cursor:pointer"></button><button onclick="loadMem(_memIdx+1)" style="opacity:0;cursor:pointer"></button><button onclick="kp('4')" style="opacity:0;cursor:pointer"></button><button onclick="kp('5')" style="opacity:0;cursor:pointer"></button><button onclick="kp('6')" style="opacity:0;cursor:pointer"></button><button onclick="loadMem(_memIdx+3)" style="opacity:0;cursor:pointer"></button><button onclick="kp('7')" style="opacity:0;cursor:pointer"></button><button onclick="kp('8')" style="opacity:0;cursor:pointer"></button><button onclick="kp('9')" style="opacity:0;cursor:pointer"></button><button onclick="loadMem(_memIdx-3)" style="opacity:0;cursor:pointer"></button><button onclick="kp('.')" style="opacity:0;cursor:pointer"></button><button onclick="kp('0')" style="opacity:0;cursor:pointer"></button><button onclick="kpC()" style="opacity:0;cursor:pointer"></button><button onclick="kpE()" style="opacity:0;cursor:pointer"></button></div>
 </div>
-<div id="rig-vfo-knobs" style="max-width:1180px;margin:4px auto;background:#090d16;border:1px solid #1e293b;border-radius:6px;padding:6px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-family:monospace">
-  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px">
-    <b style="color:#38bdf8">PAS VFO:</b>
-    <button class="btn" onclick="setStep(100)">100Hz</button><button class="btn" onclick="setStep(1000)">1k</button><button class="btn" onclick="setStep(5000)">5k</button><button class="btn" onclick="setStep(12500)">12.5k</button><button class="btn" onclick="setStep(25000)">25k</button><button class="btn" onclick="setStep(100000)">100k</button>
-    <span style="color:#94a3b8;margin-left:6px">Freq MHz:</span><input id="fIn" style="width:82px;background:#0f172a;color:#38bdf8;border:1px solid #334155;padding:3px 6px;font-weight:bold" placeholder="101.500"><button class="btn" style="background:#0284c7;color:#fff" onclick="tune(Math.round(parseFloat(document.getElementById('fIn').value)*1e6))">GO</button>
+<div id="rig-vfo-knobs" style="width:100%;margin:4px auto;background:linear-gradient(180deg,#0d1220,#090d16);border:1px solid #1e293b;border-radius:8px;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;font-family:monospace">
+  <div style="display:flex;align-items:flex-end;gap:22px">
+    <div class="pot" id="pot-vol" data-min="0" data-max="100" data-val="85" data-label="VOLUME RADIO" data-unit="%" data-api="/api/mixer/vol?c=poste&v=">
+      <div class="pot-scale"><svg viewBox="0 0 100 58" width="100%">
+        <path d="M 10 50 A 45 45 0 0 1 90 50" fill="none" stroke="#1e293b" stroke-width="7"/>
+        <path id="pot-vol-arc" d="M 10 50 A 45 45 0 0 1 90 50" fill="none" stroke="#facc15" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/>
+        <g id="pot-vol-ticks" font-size="7" fill="#64748b" text-anchor="middle"></g>
+      </svg></div>
+      <div class="pot-body"><div class="pot-needle" id="pot-vol-nd"></div></div>
+      <div class="pot-val" id="pot-vol-val">85%</div>
+    </div>
+    <div class="pot" id="pot-sql" data-min="-100" data-max="0" data-val="-100" data-label="SQUELCH" data-unit="" data-api="/api/sql?v=">
+      <div class="pot-scale"><svg viewBox="0 0 100 58" width="100%">
+        <path d="M 10 50 A 45 45 0 0 1 90 50" fill="none" stroke="#1e293b" stroke-width="7"/>
+        <path id="pot-sql-arc" d="M 10 50 A 45 45 0 0 1 90 50" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/>
+        <g id="pot-sql-ticks" font-size="7" fill="#64748b" text-anchor="middle"></g>
+      </svg></div>
+      <div class="pot-body"><div class="pot-needle" id="pot-sql-nd"></div></div>
+      <div class="pot-val" id="pot-sql-val">-100</div>
+    </div>
   </div>
-  <div style="display:flex;align-items:center;gap:18px">
-    <div style="display:flex;align-items:center;gap:8px"><div id="knob-vol" style="width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#475569,#0f172a);border:2px solid #facc15;box-shadow:0 2px 6px #000;position:relative;transform:rotate(45deg)"><div style="width:2.5px;height:11px;background:#facc15;position:absolute;top:2px;left:14px"></div></div><div><div style="font-size:9px;color:#facc15;font-weight:bold">1/ VOLUME RADIO RX</div><input type="range" min="0" max="100" value="85" style="width:80px" oninput="document.getElementById('knob-vol').style.transform='rotate('+(this.value*2.7-135)+'deg)';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=poste&v='+this.value)"></div></div>
-    <div style="display:flex;align-items:center;gap:8px"><div id="knob-sql" style="width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#475569,#0f172a);border:2px solid #38bdf8;box-shadow:0 2px 6px #000;position:relative;transform:rotate(-135deg)"><div style="width:2.5px;height:11px;background:#38bdf8;position:absolute;top:2px;left:14px"></div></div><div><div style="font-size:9px;color:#38bdf8;font-weight:bold">2/ SQUELCH</div><input type="range" min="-100" max="0" value="-100" style="width:80px" oninput="document.getElementById('knob-sql').style.transform='rotate('+((+this.value+100)*2.7-135)+'deg)';if(typeof setSql==='function')setSql(this.value)"></div></div>
+  <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">
+    <div style="display:flex;align-items:center;gap:6px">
+      <span style="font-size:9px;color:#94a3b8">FREQ MHz</span>
+      <input id="fIn" style="width:96px;background:#0f172a;color:#38bdf8;border:1px solid #334155;padding:4px 7px;font:800 12px monospace;border-radius:4px" placeholder="101.500">
+      <button class="btn" style="background:#0284c7;color:#fff" onclick="goIn()">GO</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+      <span style="font-size:9px;color:#94a3b8;margin-right:2px">PAS:</span>
+      <button class="btn" onclick="setStep(100)">100Hz</button><button class="btn" onclick="setStep(1000)">1k</button><button class="btn" onclick="setStep(5000)">5k</button><button class="btn" onclick="setStep(12500)">12.5k</button><button class="btn" onclick="setStep(25000)">25k</button><button class="btn" onclick="setStep(100000)">100k</button>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+    <span style="font-size:9px;color:#94a3b8;margin-right:2px">MODE:</span>
+    <button class="btn" data-md="WFM" onclick="mod('WFM')">WFM</button>
+    <button class="btn" data-md="FM" onclick="mod('FM')">FM</button>
+    <button class="btn" data-md="AM" onclick="mod('AM')">AM</button>
+    <button class="btn" data-md="USB" onclick="mod('USB')">USB</button>
+    <button class="btn" data-md="LSB" onclick="mod('LSB')">LSB</button>
+    <button class="btn" data-md="CW" onclick="mod('CW')">CW</button>
   </div>
 </div>
-<div class="sdr" style="max-width:1180px;margin:8px auto;background:#070a0f;border:1px solid #1e293b;border-radius:8px;overflow:hidden">
+<style>
+.pot{width:86px;text-align:center;user-select:none}
+.pot-scale svg{display:block}
+.pot-body{width:56px;height:56px;margin:-46px auto 2px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#3b4a63,#141a26 70%);border:3px solid #0b0f18;box-shadow:0 4px 10px #000,inset 0 0 8px #000;position:relative}
+.pot-needle{position:absolute;left:50%;top:50%;width:3px;height:20px;margin-left:-1.5px;margin-top:-20px;background:linear-gradient(#fde68a,#f59e0b);border-radius:2px;transform-origin:50% 20px}
+.pot-val{font:800 11px monospace;color:#facc15;background:#0b1120;border:1px solid #334155;border-radius:4px;padding:2px 6px;display:inline-block;min-width:52px;font-variant-numeric:tabular-nums}
+#rig-vfo-knobs .btn{background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:4px;padding:3px 8px;font:800 9.5px monospace;cursor:pointer}
+#rig-vfo-knobs .btn:hover{border-color:#38bdf8;color:#fff}
+#rig-vfo-knobs .btn[data-md].led{background:#0369a1;color:#fff;border-color:#38bdf8}
+</style>
+<script>
+(function(){
+  function arcLen(p){ var L=141.37; return L*p; }
+  document.querySelectorAll('#rig-vfo-knobs .pot').forEach(function(pot){
+    var min=+pot.dataset.min, max=+pot.dataset.max, val=+pot.dataset.val;
+    var arc=document.getElementById(pot.id+'-arc'), ticks=document.getElementById(pot.id+'-ticks'), nd=document.getElementById(pot.id+'-nd'), vv=document.getElementById(pot.id+'-val');
+    arc.style.strokeDasharray=arcLen(1)+' 999'; arc.style.strokeDashoffset=arcLen(1);
+    var colors={ 'pot-vol':'#facc15','pot-sql':'#38bdf8' };
+    arc.style.stroke=colors[pot.id]||'#facc15';
+    for(var i=0;i<=10;i++){
+      var a=(-135+i*27)*Math.PI/180, x1=50+38*Math.sin(a), y1=50-38*Math.cos(a), x2=50+44*Math.sin(a), y2=50-44*Math.cos(a);
+      var l=document.createElementNS('http://www.w3.org/2000/svg','line');
+      l.setAttribute('x1',x1.toFixed(1));l.setAttribute('y1',y1.toFixed(1));l.setAttribute('x2',x2.toFixed(1));l.setAttribute('y2',y2.toFixed(1));
+      l.setAttribute('stroke','#334155');l.setAttribute('stroke-width', i%5===0?'1.6':'0.8');
+      ticks.appendChild(l);
+      if(i%5===0){ var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+        var tx=50+30*Math.sin(a), ty=50-30*Math.cos(a)+2.5;
+        t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',ty.toFixed(1));
+        var v=min+(max-min)*i/10; t.textContent=(v%1?v.toFixed(0):v);
+        ticks.appendChild(t); }
+    }
+    function paint(){
+      var p=(val-min)/(max-min);
+      arc.style.strokeDashoffset=arcLen(1-p);
+      nd.style.transform='rotate('+(-135+p*270)+'deg)';
+      vv.textContent=val+(pot.dataset.unit||'');
+      vv.style.color=colors[pot.id]||'#facc15';
+    }
+    function send(){ var api=pot.dataset.api; fetch((typeof API!=='undefined'?API:'')+api+val).catch(function(){}); }
+    pot.addEventListener('wheel',function(e){ e.preventDefault(); val=Math.max(min,Math.min(max,val+(e.deltaY<0?1:-1)*(max-min)/100|0)); paint(); send(); },{passive:false});
+    pot.addEventListener('click',function(){ paint(); send(); });
+    var drag=null;
+    pot.addEventListener('pointerdown',function(e){ drag={y:e.clientY,v:val}; pot.setPointerCapture(e.pointerId); });
+    pot.addEventListener('pointermove',function(e){ if(!drag)return; var dv=-(e.clientY-drag.y)*((max-min)/160); val=Math.max(min,Math.min(max,Math.round(drag.v+dv))); paint(); });
+    pot.addEventListener('pointerup',function(){ if(drag){drag=null; send();} });
+    paint();
+    window['pot_'+pot.id.replace('pot-','')+'_set']=function(v){ val=Math.max(min,Math.min(max,+v||min)); paint(); };
+  });
+})();
+</script>
+<div class="sdr" style="max-width:100%;margin:8px auto;background:#070a0f;border:1px solid #1e293b;border-radius:8px;overflow:hidden">
   <div style="background:linear-gradient(180deg,#1e2430,#131720);padding:6px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #293242;font:700 10.5px monospace;color:#e2e8f0">
-    <div style="display:flex;align-items:center;gap:8px"><span style="color:#38bdf8">📡 ANALYSEUR SPECTRAL &amp; WATERFALL HD (2.4 MHz)</span><span id="wf-peak-readout" style="background:#090d14;border:1px solid #334155;color:#facc15;padding:2px 8px;border-radius:4px">PEAK: ---.--- MHz | --.- dB</span></div>
+    <div style="display:flex;align-items:center;gap:8px"><span style="color:#38bdf8">📡 ANALYSE IF-OUT — SPECTRE &amp; WATERFALL</span><span id="wf-peak-readout" style="background:#090d14;border:1px solid #334155;color:#facc15;padding:2px 8px;border-radius:4px;font-variant-numeric:tabular-nums">PEAK: ---.--- MHz | --.- dB</span></div>
     <div style="display:flex;align-items:center;gap:8px">
       <label>Gain: <select id="wf-gain" style="background:#0d1117;color:#fff;border:1px solid #334155;padding:2px"><option value="auto" selected>Auto</option><option value="15">15 dB</option><option value="28">28 dB</option><option value="40">40 dB</option></select></label>
       <label>Lissage: <select id="wf-avg" style="background:#0d1117;color:#fff;border:1px solid #334155;padding:2px"><option value="0.7">Rapide</option><option value="0.4" selected>Moyen</option><option value="0.18">Doux</option></select></label>
@@ -456,16 +537,16 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
     </div>
   </div>
   <div style="background:#0c1017;padding:5px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1e293b;font:700 10.5px monospace;color:#cbd5e1">
-    <label style="display:flex;align-items:center;gap:8px">Plancher: <input type="range" id="wf-min" min="0" max="240" value="55" style="width:240px"></label>
-    <label style="display:flex;align-items:center;gap:8px">Plafond: <input type="range" id="wf-max" min="15" max="255" value="215" style="width:240px"></label>
+    <label style="display:flex;align-items:center;gap:8px">Plancher <span id="wf-min-v" style="color:#4ade80;font-weight:800;min-width:34px;text-align:right;font-variant-numeric:tabular-nums">55</span><span style="color:#475569;font-size:8px">seuil bas (silence)</span>: <input type="range" id="wf-min" min="0" max="240" value="55" style="width:200px"></label>
+    <label style="display:flex;align-items:center;gap:8px">Plafond <span id="wf-max-v" style="color:#f87171;font-weight:800;min-width:34px;text-align:right;font-variant-numeric:tabular-nums">215</span><span style="color:#475569;font-size:8px">seuil haut (saturation)</span>: <input type="range" id="wf-max" min="15" max="255" value="215" style="width:200px"></label>
     <button id="wf-lock-btn" style="background:#1e293b;color:#facc15;border:1px solid #facc15;border-radius:4px;padding:3px 10px;font:800 10.5px monospace;cursor:pointer">💾 FIGER RÉGLAGES</button>
   </div>
   <canvas id="sp-cv" width="1180" height="165" style="width:100%;height:165px;display:block;background:#070a0f;cursor:crosshair"></canvas>
   <canvas id="wf-cv" width="1180" height="320" style="width:100%;height:320px;display:block;background:#070a0f;cursor:crosshair;border-top:1px solid #1e293b"></canvas>
 </div>
-<div style="max-width:1180px;margin:8px auto;background:#0a0d14;border:1px solid #1e293b;border-radius:8px;padding:8px 12px">
+<div style="max-width:100%;margin:8px auto;background:#0a0d14;border:1px solid #1e293b;border-radius:8px;padding:8px 12px">
 <div id="blk-A5" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <b style="color:#38bdf8;font-size:11px">📡 MONITEUR TRAMES NUMÉRIQUES (DMR · C4FM · TETRA · POCSAG)</b>
+        <b style="color:#38bdf8;font-size:11px">📻 MONITOR — TRAMES NUMÉRIQUES (DMR · C4FM · TETRA · POCSAG)</b>
         <div style="display:flex;gap:4px">
           <button class="btn" style="padding:2px 6px;font-size:9px;border-bottom:2px solid #22c55e" onclick="setDec('dmr')">DMR/C4FM</button>
 <button class="btn" style="padding:2px 6px;font-size:9px" onclick="setDec('pocsag')">POCSAG</button>
@@ -502,7 +583,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
         </table>
       </div>
     </div></div><div class="card"></div><script>
-const API = location.port === '8090' ? '' : 'http://192.168.X.X:8090';
+const API = location.port === '8090' ? '' : 'http://192.168.2.45:8090';
 let freq = 101500000, step = 12500, lock = false, buf = '', pts = [], ang = 0;
 function _oldVis(m){ document.body.classList.toggle('draw', m==='draw'); document.getElementById('bPh').classList.toggle('on', m==='photo'); document.getElementById('bDr').classList.toggle('on', m==='draw'); }
 function fmt(hz){ const s = String(Math.max(0, Math.round(hz))).padStart(9,'0'); return parseInt(s.slice(0,-6),10) + '.' + s.slice(-6,-3) + '.' + s.slice(-3); }
@@ -517,7 +598,7 @@ async function stp(d){ if(lock)return; freq+=d*step; upd(); try{ await fetch(API
 async function mod(m){ const _l=document.getElementById('lMd'); if(_l)_l.textContent=m; document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('led',b.dataset.m===m)); try{ await fetch(API+'/api/tune?f='+freq+'&m='+m); }catch(e){} }
 async function sql(v){ document.getElementById('sV').textContent=v; document.getElementById('lSq').textContent=v; try{ await fetch(API+'/api/sql?v='+v); }catch(e){} }
 document.getElementById('dial').addEventListener('wheel',e=>{ e.preventDefault(); if(lock)return; const d=e.deltaY<0?1:-1; ang+=d*18; document.getElementById('dial').style.transform='rotate('+ang+'deg)'; stp(d); },{passive:false});
-async function pStat(){ try{ const d=await (await fetch(API+'/api/status')).json(); document.getElementById('dot').classList.toggle('off',!d.radio); document.getElementById('stTxt').textContent=d.radio?'RIG/CTRL EN LIGNE — 192.168.X.X':'RADIO HORS LIGNE'; if(d.freq>0&&!buf){ freq=d.freq; upd(); } try{window._stat=d}catch(e){}
+async function pStat(){ try{ const d=await (await fetch(API+'/api/status')).json(); document.getElementById('dot').classList.toggle('off',!d.radio); document.getElementById('stTxt').textContent=d.radio?'RIG/CTRL EN LIGNE — 192.168.2.45':'RADIO HORS LIGNE'; if(d.freq>0&&!buf&&!(window._kpBuf&&window._kpBuf.length)){ freq=d.freq; upd(); } try{window._stat=d}catch(e){}
       if(d.freq>0){ try{ const _m=RX_MEMS.find(x=>Math.abs(x.f*1e6-d.freq)<5000); const _nm=document.getElementById('lcd-mem-name'),_ch=document.getElementById('lcd-ch-num'); if(_nm&&_ch){ if(_m){ _nm.textContent=_m.bk+'  '+_m.name; _ch.textContent=_m.ch; } else { _nm.textContent='VFO '+(d.freq/1e6).toFixed(3)+' MHz'; _ch.textContent='--'; } } }catch(e){} } else { try{ const _nm=document.getElementById('lcd-mem-name'),_ch=document.getElementById('lcd-ch-num'); if(_nm&&!d.radio)_nm.textContent='HORS LIGNE'; if(_ch&&!d.radio)_ch.textContent='--'; }catch(e){} }
       if(d.mode){ const _l=document.getElementById('lMd'); if(_l)_l.textContent=d.mode; document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('led',b.dataset.m===d.mode)); } }catch(e){ document.getElementById('dot').classList.add('off'); } }
 async function pDec(){ try{ const d=await (await fetch(API+'/api/decod')).json(); if(d.lines){ const b=document.getElementById('dBox'); b.textContent=d.lines.length?d.lines.join('\n'):'Aucune trame.'; b.scrollTop=b.scrollHeight; } }catch(e){} }
@@ -546,7 +627,7 @@ function draw(p){
 async function pSpec(){ try{ const d=await (await fetch(API+'/api/spec')).json(); if(d.pts&&d.pts.length){ pts=d.pts; document.getElementById('spn').textContent='±'+Math.round((d.pts[d.pts.length-1][0]-d.pts[0][0])/2000)+' kHz'; draw(d.pts); } }catch(e){} setTimeout(pSpec,110); }
 setInterval(pStat,1500); setInterval(pDec,2500); pStat(); pDec(); pSpec();
 </script><style>
-#pro-mixer{max-width:1180px;margin:14px auto;background:#13161e;border:2px solid #0a0c10;border-radius:10px;padding:12px;font-family:monospace;color:#e5e9f0}
+#pro-mixer{max-width:100%;margin:14px auto;background:#13161e;border:2px solid #0a0c10;border-radius:10px;padding:12px;font-family:monospace;color:#e5e9f0}
 .mx-split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 .mx-zone{background:#0e1117;border:1px solid #262c3a;border-radius:8px;padding:10px}
 .mx-ztitle{font:900 11px monospace;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid #262c3a;display:flex;justify-content:space-between}
@@ -563,6 +644,9 @@ setInterval(pStat,1500); setInterval(pDec,2500); pStat(); pDec(); pSpec();
 .vu div{flex:1;background:#161b22}.vu div.g.on{background:#22c55e}.vu div.y.on{background:#eab308}.vu div.r.on{background:#ef4444}
 .mb{width:100%;background:#222834;color:#cbd5e1;border:1px solid #3a4252;border-radius:4px;padding:4px;font:800 9.5px monospace;cursor:pointer;margin-top:3px}
 .mb.on{background:#14532d;border-color:#22c55e;color:#86efac}.mb.bl{background:#1e3a8a;border-color:#3b82f6;color:#93c5fd}.mb.rd{background:#7f1d1d;border-color:#ef4444;color:#fecaca}
+#af-m-pk,#af-m-rms,#af-m-dev,#af-m-sin,#af-m-hz{display:inline-block!important;white-space:nowrap!important;overflow:hidden!important;font-variant-numeric:tabular-nums!important;box-sizing:border-box!important}
+#wf-peak-readout{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pot-val{font-variant-numeric:tabular-nums}
 </style><div id="pro-mixer">
 <div style="display:flex;justify-content:space-between;align-items:center">
 <b>🎛️ CONSOLE STUDIO — SOUND BLASTER MP3+</b>
@@ -909,32 +993,38 @@ setInterval(()=>{
 <script id="fix-keypad-js">
 window._kpBuf = "";
 window.kp = function(c){
+  c = String(c);
+  if(c===',') c='.';
   if(c==='.' && window._kpBuf.includes('.')) return;
-  if(window._kpBuf.length >= 9) return;
+  if(!/^[0-9.]$/.test(c)) return;
+  if(window._kpBuf.replace('.','').length >= 9) return;
   window._kpBuf += c; window._busy = true;
   const fv = document.getElementById('fVal');
   if(fv) fv.textContent = window._kpBuf + '_';
+  if(window.LCD8500) LCD8500.update({entry: window._kpBuf});
 };
-window.kpC = function(){ window._kpBuf = ""; window._busy = false; };
+window.kpC = function(){ window._kpBuf = ""; window._busy = false; if(typeof upd==='function') upd(); };
 window.kpE = async function(){
-  const mhz = parseFloat(window._kpBuf);
+  const mhz = parseFloat(window._kpBuf.replace(',','.'));
   window._kpBuf = ""; window._busy = false;
-  if(!isFinite(mhz) || mhz <= 0.05 || mhz > 2000) return;
+  if(!isFinite(mhz) || mhz <= 0.05 || mhz > 2000){ if(typeof upd==='function') upd(); return; }
   const hz = Math.round(mhz * 1e6);
-  await fetch((typeof API!=='undefined'?API:'') + '/api/tune?f=' + hz);
+  try{ if(typeof freq!=='undefined'){ freq = hz; } if(typeof upd==='function') upd(); if(window.LCD8500) LCD8500.update({freq: hz}); }catch(e){}
+  await fetch((typeof API!=='undefined'?API:'') + '/api/tune?f=' + hz).catch(function(){});
 };
-window.addEventListener('keydown', e=>{ e.stopImmediatePropagation();
-  if(e.target.tagName==='INPUT' || e.target.tagName==='SELECT') return;
-  if((e.key>='0' && e.key<='9') || e.key==='.') kp(e.key);
-  else if(e.key==='Backspace' || e.key==='Escape') kpC();
-  else if(e.key==='Enter') kpE();
+window.addEventListener('keydown', e=>{
+  if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='SELECT' || e.target.tagName==='TEXTAREA')) return;
+  if((e.key>='0' && e.key<='9') || e.key==='.' || e.key===',') { e.preventDefault(); kp(e.key); }
+  else if(e.key==='Backspace' || e.key==='Escape') { e.preventDefault(); kpC(); }
+  else if(e.key==='Enter') { e.preventDefault(); kpE(); }
 });
 </script>
 
 <script id="full-bridge-js">
 
-window.tune = hz => { freq=hz; upd(); fetch((typeof API!=='undefined'?API:'')+'/api/tune?f='+Math.round(hz)); }; window.mod = m => fetch('/api/tune?mode=' + m);
-window.stp = d => fetch('/api/step?dir=' + d);
+window.tune = hz => { if(typeof freq!=='undefined') freq=hz; if(typeof upd==='function') upd(); if(window.LCD8500) LCD8500.update({freq:hz}); fetch((typeof API!=='undefined'?API:'')+'/api/tune?f='+Math.round(hz)).catch(function(){}); };
+window.mod = m => fetch((typeof API!=='undefined'?API:'')+'/api/tune?f='+(typeof freq!=='undefined'?freq:0)+'&m='+encodeURIComponent(m)).catch(function(){});
+window.stp = d => fetch((typeof API!=='undefined'?API:'')+'/api/step?d=' + d).catch(function(){});
 setInterval(async ()=>{
   if(window._busy) return;
   try{
@@ -942,9 +1032,12 @@ setInterval(async ()=>{
     if(j && j.ok){
       try{window._rig=j}catch(e){}
       if(j.freq >= 100000 && j.freq <= 2000000000){
-        const mhz = (j.freq / 1e6).toFixed(5);
-        const fv = document.getElementById('fVal');
-        if(fv) fv.textContent = mhz.slice(0, -2) + '.' + mhz.slice(-2);
+        const _typing = window._kpBuf && window._kpBuf.length > 0;
+        if(!_typing){
+          const mhz = (j.freq / 1e6).toFixed(5);
+          const fv = document.getElementById('fVal');
+          if(fv) fv.textContent = mhz.slice(0, -2) + '.' + mhz.slice(-2);
+        }
         if(window._owrxScale) window._owrxScale(j.freq);
       }
       const ndl = document.getElementById('ndl');
@@ -958,10 +1051,24 @@ setInterval(async ()=>{
 <script id="boot-ws-guaranteed">
 (function(){
   const pMin=document.getElementById('wf-min'), pMax=document.getElementById('wf-max'), bLk=document.getElementById('wf-lock-btn');
-  if(pMin && pMax && bLk){
+  const pGain=document.getElementById('wf-gain'), pAvg=document.getElementById('wf-avg'), pPal=document.getElementById('wf-pal'), pZoom=document.getElementById('wf-zoom');
+  const vMin=document.getElementById('wf-min-v'), vMax=document.getElementById('wf-max-v');
+  function updVal(){ if(vMin)vMin.textContent=pMin.value; if(vMax)vMax.textContent=pMax.value; }
+  if(pMin && pMax){
+    updVal();
+    pMin.addEventListener('input',updVal); pMax.addEventListener('input',updVal);
     const sv=JSON.parse(localStorage.getItem('koko_sdr_cfg')||'null');
-    if(sv){ pMin.value=sv.min; pMax.value=sv.max; bLk.textContent='🔒 RÉGLAGES FIGÉS'; }
-    bLk.onclick=()=>{ localStorage.setItem('koko_sdr_cfg', JSON.stringify({min:pMin.value, max:pMax.value})); bLk.textContent='🔒 RÉGLAGES FIGÉS'; };
+    if(sv){
+      if(sv.min!=null)pMin.value=sv.min; if(sv.max!=null)pMax.value=sv.max;
+      if(sv.gain&&pGain)pGain.value=sv.gain; if(sv.avg&&pAvg)pAvg.value=sv.avg;
+      if(sv.pal&&pPal)pPal.value=sv.pal; if(sv.zoom&&pZoom)pZoom.value=sv.zoom;
+      bLk.textContent='🔒 RÉGLAGES FIGÉS';
+      updVal();
+      [pGain,pAvg,pPal,pZoom].forEach(function(el){ if(el&&el.onchange)el.onchange(); });
+    }
+    function saveAll(){ localStorage.setItem('koko_sdr_cfg', JSON.stringify({min:pMin.value, max:pMax.value, gain:pGain?pGain.value:null, avg:pAvg?pAvg.value:null, pal:pPal?pPal.value:null, zoom:pZoom?pZoom.value:null})); bLk.textContent='🔒 RÉGLAGES FIGÉS'; }
+    bLk.onclick=saveAll;
+    [pMin,pMax,pGain,pAvg,pPal,pZoom].forEach(function(el){ if(el)el.addEventListener('change',saveAll); });
   }
   function startLive(){
     const url=(location.protocol==='https:'?'wss://':'ws://')+(location.port==='8090'?(location.hostname+':8091/'):(location.host+'/api/rxws/'));
@@ -1224,7 +1331,7 @@ function setTabMode(isOpt){
     if(btns[1]){ btns[1].classList.toggle('on', isOpt); btns[1].onclick = (e)=>{ e.preventDefault(); e.stopPropagation(); setTabMode(true); }; }
     b.appendChild(nav);
   }
-  if(bar){ bar.style.order='2'; bar.style.display = 'flex'; bar.style.width = '100%'; bar.style.maxWidth = '1180px'; b.appendChild(bar); }
+  if(bar){ bar.style.order='2'; bar.style.display = 'flex'; bar.style.width = '100%'; bar.style.maxWidth = "100%"; b.appendChild(bar); }
 
   // Position 1A / O/1 : Facade IC-R8500
   const rig = document.getElementById('rig-box');
@@ -1234,7 +1341,7 @@ function setTabMode(isOpt){
   const sdr = document.querySelector('.sdr');
   const knobs = document.getElementById('rig-vfo-knobs');
   const tblWrap = document.getElementById('dec-tb')?.closest('div[style*="border"]') || document.getElementById('dmr-in-box') || document.getElementById('dec-tb')?.closest('div');
-  const monHdr = Array.from(document.querySelectorAll('div')).find(d=>d.innerText.includes('MONITEUR TRAMES NUMÉRIQUES') && d.querySelector('button'));
+  const monHdr = Array.from(document.querySelectorAll('div')).find(d=>d.innerText.includes('MONITOR — TRAMES NUMÉRIQUES') && d.querySelector('button'));
   const afPro = Array.from(document.querySelectorAll('div')).find(d=>d.innerText.includes('CONSOLE STUDIO') && d.querySelector('canvas'));
   const mxSplit = document.querySelector('.mx-split');
   const mxBox = mxSplit ? (mxSplit.parentElement) : null;
@@ -1248,18 +1355,18 @@ function setTabMode(isOpt){
     if(sdr){ sdr.style.order='4'; sdr.style.display = 'block'; b.appendChild(sdr); }
     if(knobs){ knobs.style.order='5'; knobs.style.display = 'flex'; b.appendChild(knobs); }
     if(monHdr){ monHdr.style.order='6';
-      monHdr.style.display = 'block'; monHdr.style.width = '100%'; monHdr.style.maxWidth = '1180px';
+      monHdr.style.display = 'block'; monHdr.style.width = '100%'; monHdr.style.maxWidth = "100%";
       if(tblWrap && !monHdr.contains(tblWrap)){ tblWrap.style.display = 'block'; monHdr.appendChild(tblWrap); }
       b.appendChild(monHdr);
     }
-    if(afPro){ afPro.style.order='7'; afPro.style.display = 'block'; afPro.style.width = '100%'; afPro.style.maxWidth = '1180px'; b.appendChild(afPro); }
-    if(mxBox){ mxBox.style.order='8'; mxBox.style.display = 'block'; mxBox.style.width = '100%'; mxBox.style.maxWidth = '1180px'; b.appendChild(mxBox); }
+    if(afPro){ afPro.style.order='7'; afPro.style.display = 'block'; afPro.style.width = '100%'; afPro.style.maxWidth = "100%"; b.appendChild(afPro); }
+    if(mxBox){ mxBox.style.order='8'; mxBox.style.display = 'block'; mxBox.style.width = '100%'; mxBox.style.maxWidth = "100%"; b.appendChild(mxBox); }
     [mb, qos, wiki, dev].forEach(el=>{ if(el) el.style.display = 'none'; });
   } else {
     // === ONGLET OPTIONS : O/0 -> O/1 (Facade) -> O/2 (Mixage) -> O/4 (Mumble + Stats/Courbes QoS) -> O/5 (Wiki) -> O/7 (Dev) ===
-    if(mxBox){ mxBox.style.order='8'; mxBox.style.display = 'block'; mxBox.style.width = '100%'; mxBox.style.maxWidth = '1180px'; b.appendChild(mxBox); }
+    if(mxBox){ mxBox.style.order='8'; mxBox.style.display = 'block'; mxBox.style.width = '100%'; mxBox.style.maxWidth = "100%"; b.appendChild(mxBox); }
     if(mb){ mb.style.order='9';
-      mb.style.display = 'block'; mb.style.width = '100%'; mb.style.maxWidth = '1180px';
+      mb.style.display = 'block'; mb.style.width = '100%'; mb.style.maxWidth = "100%";
       if(qos){ qos.style.display = 'block'; if(!mb.contains(qos)) mb.appendChild(qos); }
       b.appendChild(mb);
     }
@@ -1295,7 +1402,7 @@ setTimeout(()=>{
 }, 500);
 </script><style id="no-empty-line-css">
 body > div:empty { display: none !important; }
-#pro-mixer, .mx-split { max-width: 1180px !important; margin-left: auto !important; margin-right: auto !important; }
+#pro-mixer, .mx-split { max-width: 100% !important; margin-left: auto !important; margin-right: auto !important; }
 </style>
 <script>
 document.querySelectorAll('body > div').forEach(d=>{ if(d.innerText.trim()==='' && d.querySelectorAll('canvas,input,button,img,table,svg').length===0) d.remove(); });
@@ -1323,7 +1430,7 @@ function applyMasterLayout(){
   }
   const bar = document.querySelector('.bar'), rig = document.getElementById('rig-box'), rigOpt = document.getElementById('rig-opt-box');
   const knobs = document.getElementById('rig-vfo-knobs'), sdr = document.querySelector('.sdr');
-  const mon = Array.from(document.querySelectorAll('body > div')).find(d=>d.innerText.includes('MONITEUR TRAMES NUMÉRIQUES'));
+  const mon = Array.from(document.querySelectorAll('body > div')).find(d=>d.innerText.includes('MONITOR — TRAMES NUMÉRIQUES'));
   const mx = Array.from(document.querySelectorAll('body > div')).find(d=>d.querySelector('.mx-split'));
   const mb = document.getElementById('cfg-panel') || Array.from(document.querySelectorAll('body > div')).find(d=>d.innerText.includes('CLIENT MUMBLE') && d.querySelector('input'));
   const qos = document.getElementById('qos-cap-box');
@@ -1383,7 +1490,7 @@ setInterval(async ()=>{
     if(uBox && j){
       const chans = (j.chans||['Root']).map(c=>'#'+c).join(' ');
       const users = (j.users||[]).map(u=>`<div style="color:#4ade80;font-size:10.5px">🟢 <b>${u.name}</b> <span style="color:#94a3b8">[${u.chan}]</span></div>`).join('') || '<div style="color:#94a3b8;font-size:10px">Aucun utilisateur connecté</div>';
-      uBox.innerHTML = `<b style="color:#38bdf8;font-size:11px">👥 SALONS &amp; CONNECTÉS MUMBLE (192.168.X.X)</b><div style="margin:4px 0;font-size:10px;color:#cbd5e1">Salons : <b style="color:#4ade80">${chans}</b></div>${users}`;
+      uBox.innerHTML = `<b style="color:#38bdf8;font-size:11px">👥 SALONS &amp; CONNECTÉS MUMBLE (192.168.2.23)</b><div style="margin:4px 0;font-size:10px;color:#cbd5e1">Salons : <b style="color:#4ade80">${chans}</b></div>${users}`;
     }
     if(j && j.ping_ms) document.getElementById('kpi-ping').textContent = j.ping_ms + ' ms';
   }catch(e){}
@@ -2088,8 +2195,8 @@ img{max-width:100%;height:auto}
         <option value="mqtt">MQTT / Zigbee2MQTT (IP/topic)</option>
       </select>
     </label>
-    <label>Prise 220V Amont : <input id="rpro-z220" placeholder="ex: 192.168.X.X" onchange="rproSaveDomo()"></label>
-    <label>Relais 12V/13.8V Aval : <input id="rpro-z12" placeholder="ex: 192.168.X.X" onchange="rproSaveDomo()"></label>
+    <label>Prise 220V Amont : <input id="rpro-z220" placeholder="ex: 192.168.2.150" onchange="rproSaveDomo()"></label>
+    <label>Relais 12V/13.8V Aval : <input id="rpro-z12" placeholder="ex: 192.168.2.151" onchange="rproSaveDomo()"></label>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
     <button onclick="rproPwr(1)" style="background:#065f46!important;border-color:#10b981!important;color:#fff!important">⚡ Allumer Station (220V→12V→Radio)</button>
@@ -2486,5 +2593,199 @@ window.rproWriteRig=async function(){
     });
     mix.insertBefore(bar, mix.firstChild);
   }, 700);
+})();
+</script>
+<script id="move-inside-usb-parent">
+(function(){
+  function putAtVeryBottom(){
+    var u = document.getElementById('usb-health-box');
+    var a = document.getElementById('adv-opts-box');
+    var m = document.getElementById('r8500-mem-box');
+    var pr = document.getElementById('r8500-prises-box');
+    if(u && u.parentNode){
+      var parent = u.parentNode;
+      if(a && a.parentNode !== parent) parent.appendChild(a);
+      if(m && m.parentNode !== parent) parent.appendChild(m);
+      if(pr && pr.parentNode !== parent) parent.appendChild(pr);
+    }
+  }
+  putAtVeryBottom();
+  setTimeout(putAtVeryBottom, 300);
+  document.addEventListener('DOMContentLoaded', putAtVeryBottom);
+})();
+</script>
+<script id="btn-feedback-timer">
+(function(){
+  setTimeout(function(){
+    document.querySelectorAll('button').forEach(function(b){
+      if(/RELANCER SDR/i.test(b.textContent||'')){
+        b.onclick = function(){
+          b.style.background = '#b45309'; b.style.color = '#fff';
+          var sec = 5; b.textContent = '⏳ Relance SDR & Audio ('+sec+'s)...';
+          fetch('/api/sys/restart').catch(function(){});
+          var iv = setInterval(function(){
+            sec--;
+            if(sec > 0) b.textContent = '⏳ Relance SDR & Audio ('+sec+'s)...';
+            else { clearInterval(iv); b.textContent = '✅ Relancé !'; b.style.background = '#065f46'; setTimeout(function(){ location.reload(); }, 600); }
+          }, 1000);
+        };
+      }
+    });
+  }, 500);
+})();
+</script>
+<style id="ergo-btns-pro">
+  .bar button, #opt-sdr-audio-bar button {
+    font-family: monospace !important; font-size: 11px !important; font-weight: 700 !important;
+    padding: 5px 10px !important; border-radius: 5px !important; transition: all 0.15s ease !important;
+  }
+  .bar button.on, #opt-sdr-audio-bar button.on {
+    background: #065f46 !important; color: #ecfdf5 !important; border: 1px solid #10b981 !important;
+  }
+  .bar button:not(.on), #opt-sdr-audio-bar button:not(.on) {
+    background: #1e293b !important; color: #cbd5e1 !important; border: 1px solid #475569 !important;
+  }
+</style>
+
+<style id="hide-empty-bars-opt">
+  body.opt-mode .bar:empty,
+  body.opt-mode #rig-box ~ .bar,
+  body.opt-mode #rig-box ~ div:empty { display: none !important; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    setInterval(function(){
+      if(!document.body.classList.contains('opt-mode')) return;
+      document.querySelectorAll('.bar, body > div').forEach(function(d){
+        if(d.id !== 'rig-box' && d.offsetHeight > 0 && d.offsetHeight < 45 && !(d.textContent||'').trim()){
+          d.style.display = 'none';
+        }
+      });
+    }, 500);
+  });
+</script>
+
+<script id="mixer-spatial-stereo-js">
+(function(){
+  var st = JSON.parse(localStorage.getItem('r8500_spatial_cfg')||'{}');
+  function save(){ localStorage.setItem('r8500_spatial_cfg', JSON.stringify(st)); }
+
+  function attachWebAudioSpatial(el, sid){
+    if(el._spWired) return; el._spWired = true;
+    try {
+      var ctx = window._rxAudioCtx || (window._rxAudioCtx = new (window.AudioContext||window.webkitAudioContext)());
+      var src = ctx.createMediaElementSource(el);
+      var pan = ctx.createStereoPanner();
+      var split = ctx.createChannelSplitter(2);
+      var merge = ctx.createChannelMerger(2);
+      var delayR = ctx.createDelay(0.05);
+      var invR = ctx.createGain();
+      delayR.delayTime.value = 0.014; // 14ms effet Haas naturel
+      invR.gain.value = -0.35;        // elargissement stereo doux
+      el._spNodes = {pan: pan, delayR: delayR, invR: invR, src: src, split: split, merge: merge};
+      window._applySpatialSid(sid);
+    } catch(e){}
+  }
+
+  window._applySpatialSid = function(sid){
+    var cfg = st[sid] || {pan:0, wide:false};
+    document.querySelectorAll('audio').forEach(function(el){
+      attachWebAudioSpatial(el, sid);
+      var n = el._spNodes; if(!n) return;
+      n.pan.pan.value = (cfg.pan||0)/100;
+      try { n.src.disconnect(); n.split.disconnect(); n.delayR.disconnect(); n.invR.disconnect(); n.merge.disconnect(); n.pan.disconnect(); } catch(e){}
+      if(cfg.wide){
+        n.src.connect(n.split);
+        n.split.connect(n.merge, 0, 0);
+        n.split.connect(n.delayR, 0);
+        n.delayR.connect(n.invR);
+        n.invR.connect(n.merge, 0, 1);
+        n.split.connect(n.merge, 0, 1);
+        n.merge.connect(n.pan);
+      } else {
+        n.src.connect(n.pan);
+      }
+      n.pan.connect(window._rxAudioCtx.destination);
+    });
+  };
+
+  setTimeout(function(){
+    document.querySelectorAll('#pro-mixer .strip').forEach(function(strip, idx){
+      var sid = strip.getAttribute('data-sid') || ('s'+(idx+1));
+      var eq = strip.querySelector('.eq-box');
+      if(!eq || eq.querySelector('.pan-r')) return;
+      var cfg = st[sid] || {pan:0, wide:false};
+      var row = document.createElement('div');
+      row.className = 'eq-r pan-r';
+      row.innerHTML = '<span>PAN</span><input type="range" min="-100" max="100" value="'+cfg.pan+'" title="Panoramique Gauche / Droite"><b class="pan-v">'+(cfg.pan===0?'C':(cfg.pan<0?'G'+Math.abs(cfg.pan):'D'+cfg.pan))+'</b>';
+      var inp = row.querySelector('input'), lbl = row.querySelector('.pan-v');
+      inp.oninput = function(){
+        var v = parseInt(this.value,10);
+        lbl.textContent = v===0?'C':(v<0?'G'+Math.abs(v):'D'+v);
+        st[sid] = Object.assign(st[sid]||{}, {pan:v}); save(); window._applySpatialSid(sid);
+      };
+      eq.appendChild(row);
+
+      var btns = strip.querySelector('.strip-btns');
+      if(btns){
+        var b = document.createElement('button');
+        b.className = 'mb' + (cfg.wide ? ' on' : '');
+        b.textContent = cfg.wide ? '🎧 STÉRÉO' : '🔈 MONO';
+        b.title = 'Convertir cette voie mono en stéréo spatialisée (effet Haas 14ms)';
+        b.onclick = function(){
+          var cur = !(st[sid] && st[sid].wide);
+          st[sid] = Object.assign(st[sid]||{}, {wide:cur}); save();
+          b.className = 'mb' + (cur ? ' on' : '');
+          b.textContent = cur ? '🎧 STÉRÉO' : '🔈 MONO';
+          if(window._rxAudioCtx && window._rxAudioCtx.state==='suspended') window._rxAudioCtx.resume();
+          window._applySpatialSid(sid);
+        };
+        btns.appendChild(b);
+      }
+    });
+  }, 600);
+})();
+</script>
+
+<style id="clean-mixer-visibility">
+  body:not(.opt-mode) #pro-mixer { display: block !important; visibility: visible !important; }
+  body.opt-mode #pro-mixer { display: block !important; } body.opt-mode #pro-mixer > div:not(.mx-split) { display: none !important; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    if(!document.body.classList.contains('opt-mode')){
+      var m = document.getElementById('pro-mixer');
+      if(m){ m.style.display = 'block'; if(m.parentElement) m.parentElement.style.display = 'block'; }
+    }
+  });
+</script>
+<style id="clean-mixer-visibility">
+  body:not(.opt-mode) #pro-mixer { display: block !important; visibility: visible !important; }
+  body.opt-mode #pro-mixer { display: block !important; } body.opt-mode #pro-mixer > div:not(.mx-split) { display: none !important; }
+</style>
+<script>
+  document.addEventListener('DOMContentLoaded', function(){
+    if(!document.body.classList.contains('opt-mode')){
+      var m = document.getElementById('pro-mixer');
+      if(m){ m.style.display = 'block'; if(m.parentElement) m.parentElement.style.display = 'block'; }
+    }
+  });
+</script>
+<script id="explicit-svc-labels">
+(function(){
+  setTimeout(function(){
+    document.querySelectorAll('button[onclick*="svc("], #svc-bar button').forEach(function(b){
+      var txt = (b.textContent||'').trim();
+      b.title = 'Action : Cliquer pour RELANCER le service ' + txt;
+      var orig = b.onclick;
+      b.onclick = function(e){
+        b.style.background = '#b45309'; b.style.color = '#fff';
+        var oldT = b.textContent;
+        b.textContent = '🔄 Relance ' + oldT + '...';
+        setTimeout(function(){ b.textContent = oldT; }, 3500);
+        if(orig) orig.call(this, e);
+      };
+    });
+  }, 800);
 })();
 </script>

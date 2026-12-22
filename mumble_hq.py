@@ -17,7 +17,7 @@ import pymumble_py3
 
 CFG_P = "/home/koko/mumble_cfg.json"
 def load_cfg():
-    d = {"srv": "192.168.X.X", "port": 64738, "user": "KoKo_ICR8500", "pwd": "", "chan": "Salon", "bw": 64000, "gain": 80, "vox": -75, "dev": "plug:mp3cap", "enabled": True}
+    d = {"srv": "192.168.2.23", "port": 64738, "user": "KoKo_ICR8500", "pwd": "", "chan": "Salon", "bw": 64000, "gain": 80, "vox": -75, "dev": "plug:mp3cap", "enabled": True}
     if os.path.exists(CFG_P):
         try: d.update(json.load(open(CFG_P)))
         except Exception: pass
@@ -38,12 +38,44 @@ for ch in c.channels.values():
     if tgt in (ch.get("name") or "").lower():
         ch.move_in(); break
 c.users.myself.unmute()
+subprocess.Popen(["python3", "/home/koko/kokorig_sound.py", "mb_on"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+_mb_was = [True]
+def _mb_watch():
+    while True:
+        time.sleep(3)
+        try:
+            conn = c.connected == pymumble_py3.constants.PYMUMBLE_CONN_STATE_CONNECTED
+            if conn and not _mb_was[0]:
+                subprocess.Popen(["python3", "/home/koko/kokorig_sound.py", "mb_on"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if not conn and _mb_was[0]:
+                subprocess.Popen(["python3", "/home/koko/kokorig_sound.py", "mb_off"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            _mb_was[0] = conn
+        except Exception:
+            pass
+threading.Thread(target=_mb_watch, daemon=True).start()
+
+def _snd_ping():
+    try:
+        mt = os.path.getmtime("/dev/shm/koko_snd_ping")
+        return mt
+    except Exception:
+        return 0.0
 
 def tx_hq():
     dev = cfg.get("dev", "plug:mp3cap")
     p = subprocess.Popen(["arecord", "-D", dev, "-f", "S16_LE", "-r", "48000", "-c", "1", "-B", "200000", "-t", "raw"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+    last_ping = _snd_ping()
     while True:
         pcm = p.stdout.read(1920)
+        mt = _snd_ping()
+        if mt and mt != last_ping:
+            last_ping = mt
+            try:
+                t = np.arange(14400) / 48000.0
+                tone = (np.sin(2*np.pi*880*t) * 12000 * np.minimum(1.0, np.minimum(t*200, (0.3-t)*200))).astype(np.int16)
+                if c.connected == pymumble_py3.constants.PYMUMBLE_CONN_STATE_CONNECTED:
+                    c.sound_output.add_sound(tone.tobytes())
+            except Exception: pass
         if not pcm or len(pcm) < 1920:
             time.sleep(0.005); continue
         _pub_kpi(c)
@@ -53,6 +85,9 @@ def tx_hq():
         if g <= 0.01: continue
         arr = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) * g
         rms_db = 20.0 * np.log10(np.sqrt(np.mean((arr / 32768.0)**2)) + 1e-6)
+        try:
+            open("/dev/shm/mumble_lvl.json","w").write(json.dumps({"rms_db": round(float(rms_db),1), "vox": vox, "ts": time.time()}))
+        except Exception: pass
         if rms_db < vox: continue
         if c.connected == pymumble_py3.constants.PYMUMBLE_CONN_STATE_CONNECTED:
             c.sound_output.add_sound(np.clip(arr, -32768, 32767).astype(np.int16).tobytes())

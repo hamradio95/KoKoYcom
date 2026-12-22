@@ -1,4 +1,4 @@
-import os, sys, subprocess, numpy as np
+import os, sys, subprocess, time, numpy as np
 
 CFG = "/home/koko/sound_mode.txt"
 MORSE = {'K':'-.-','O':'---','R':'.-.','I':'..','G':'--.','M':'--','B':'-...','S':'...','T':'-','E':'.','A':'.-','N':'-.','D':'-..',' ':' '}
@@ -11,6 +11,10 @@ def play_stereo(left, right):
     st = np.column_stack((left, right)).astype(np.int16).tobytes()
     for dev in ("dmix:MP3", "plughw:0,0"):
         subprocess.run(["aplay", "-D", dev, "-f", "S16_LE", "-r", str(SR), "-c", "2"], input=st, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    try:
+        open("/dev/shm/koko_snd_ping", "w").write(str(time.time()))
+    except Exception:
+        pass
 
 def tone(freq, dur, vol=14000):
     t = np.arange(int(SR * dur)) / float(SR)
@@ -26,9 +30,10 @@ def say_event(ev):
         w = tone(800, 0.45); play_stereo(w, w); return
     m = get_mode()
     if m == "off": return
-    msgs = {"boot": ("KoKoRig actif", "KOKO", [(660,0.12),(880,0.18)]),
+    msgs = {"audio": ("Audio prêt", "KOKO AU", [(700,0.1),(0,0.08),(700,0.1)]),
+            "boot": ("KoKoRig actif", "KOKO", [(750,0.1),(0,0.08),(750,0.1),(0,0.08),(900,0.15)]),
             "reboot": ("KoKoRig reboot", "KOKO RST", [(880,0.12),(550,0.22)]),
-            "mb_on": ("Mumble connecté", "KOKO MB", [(520,0.1),(780,0.15)]),
+            "mb_on": ("Mumble connecté", "KOKO MB", [(650,0.09),(0,0.07),(750,0.09),(0,0.07),(850,0.09),(0,0.07),(1000,0.16)]),
             "mb_off": ("Mumble déconnecté", "KOKO OFF", [(780,0.1),(440,0.18)])}
     txt, cw, bips = msgs.get(ev, ("KoKoRig", "KOKO", [(800,0.2)]))
     if m == "bips":

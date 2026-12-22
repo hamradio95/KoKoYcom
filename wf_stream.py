@@ -19,10 +19,12 @@ def _iq_push(raw):
             except Exception: pass
 
 _cnt = 0
-import asyncio, subprocess, socket, struct, json, numpy as np, websockets
+import asyncio, subprocess, socket, struct, json, os, numpy as np, websockets
 
 FFT = 2048
 WIN = np.blackman(FFT).astype(np.float32)
+SPEC_OFF_F = "/dev/shm/wf_spectrum_off"
+AUDIO_OFF_F = "/dev/shm/wf_audio_off"
 
 class AudioProbe:
     def __init__(self):
@@ -33,8 +35,11 @@ class AudioProbe:
     async def run(self):
         while True:
             try:
+                if os.path.exists(AUDIO_OFF_F):
+                    await asyncio.sleep(1.0)
+                    continue
                 proc = await asyncio.create_subprocess_exec(
-                    "arecord", "-D", "null", "-f", "S16_LE", "-r", "24000", "-c", "1", "-t", "raw",
+                    "arecord", "-D", "mp3cap", "-f", "S16_LE", "-r", "24000", "-c", "1", "-t", "raw",
                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL
                 )
                 w_af = np.hanning(2048).astype(np.float32)
@@ -62,6 +67,7 @@ class AudioProbe:
                     segs = np.maximum.reduceat(sp[:740], bins[:-1])
                     af_db = 20.0 * np.log10(segs + 1e-5)
                     self.spec = np.clip((af_db + 95.0) * (255.0 / 85.0), 0, 255).astype(np.uint8)
+                    await asyncio.sleep(0.08)
             except Exception:
                 await asyncio.sleep(1.5)
 
@@ -82,7 +88,7 @@ async def main():
         await asyncio.sleep(2.5)
         reader, writer = await asyncio.open_connection("127.0.0.1", 1234)
         await reader.readexactly(12)
-        for c, v in ((0x09, 2), (0x03, 0), (0x08, 1), (0x02, 960000), (0x01, 10700000)):
+        for c, v in ((0x09, 2), (0x03, 0), (0x08, 1), (0x02, 480000), (0x01, 10700000)):
             writer.write(struct.pack(">Bi", c, v))
         await writer.drain()
         ema = None
@@ -96,15 +102,18 @@ async def main():
                 raw = buf[:4096]
                 buf = buf[4096:]
                 _wf_cnt += 1
-                if _wf_cnt % 32:
+                if _wf_cnt % 32 or not clients:
                     continue
-                iq = np.frombuffer(raw[:FFT*2], dtype=np.uint8).astype(np.float32) - 127.5
-                c = (iq[0::2] + 1j * iq[1::2])
-                c = (c - np.mean(c)) * WIN
-                sp = np.fft.fftshift(np.fft.fft(c))
-                db = 20.0 * np.log10(np.abs(sp) / (FFT * 0.42) + 1e-6)
-                ema = db if ema is None else (0.45 * db + 0.55 * ema)
-                rf_u8 = np.clip((ema + 85.0) * (255.0 / 100.0), 0, 255).astype(np.uint8).tobytes()
+                if os.path.exists(SPEC_OFF_F):
+                    rf_u8 = b"\x80" * FFT
+                else:
+                    iq = np.frombuffer(raw[:FFT*2], dtype=np.uint8).astype(np.float32) - 127.5
+                    c = (iq[0::2] + 1j * iq[1::2])
+                    c = (c - np.mean(c)) * WIN
+                    sp = np.fft.fftshift(np.fft.fft(c))
+                    db = 20.0 * np.log10(np.abs(sp) / (FFT * 0.42) + 1e-6)
+                    ema = db if ema is None else (0.45 * db + 0.55 * ema)
+                    rf_u8 = np.clip((ema + 85.0) * (255.0 / 100.0), 0, 255).astype(np.uint8).tobytes()
                 pkt = b"\xAA" + rf_u8 + af.spec.tobytes() + af.wave.tobytes() + json.dumps(af.metrics).encode("utf-8")
                 if clients:
                     try:
