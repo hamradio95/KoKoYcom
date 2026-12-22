@@ -2209,7 +2209,7 @@ img{max-width:100%;height:auto}
 </script>
 
 <script id="koko-b1">
-window.KDB={'00':['RELAIS',[]],'01':['AERO-C',[]],'02':['AERO-M',[]],'03':['ADS-B',[]],'04':['MESHC',[]],'05':['SAT-IS',[]],'06':['MAR-FL',[]],'07':['PMR446',[]],'08':['SEC-PM',[]],'09':['POCSAG',[]],'10':['DMR-NX',[]],'11':['TETRA',[]],'12':['FM-DAB',[]],'13':['TRANS',[]],'14':['BTP-LO',[]],'15':['TELEM',[]],'16':['PIRATE',[]],'AU':['AUTO',[]]};
+window.KDB={'00':['RELAIS',[]],'01':['AERO-C',[]],'02':['AERO-M',[]],'03':['ADS-B',[]],'04':['MESHC',[]],'05':['SAT-IS',[]],'06':['MAR-FL',[]],'07':['LIBRE-0',[]],'08':['LIBRE-1',[]],'09':['LIBRE-2',[]],'10':['LIBRE-3',[]],'11':['LIBRE-8',[]],'12':['FM-DAB',[]],'13':['LIBRE-4',[]],'14':['LIBRE-5',[]],'15':['LIBRE-6',[]],'16':['LIBRE-7',[]],'AU':['AUTO',[]]};
 function addK(b,f,m,ts,sq,nm,ds,sc){window.KDB[b][1].push({f:f,m:m,ts:ts,sql:sq,name:nm,desc:ds,sc:sc});}
 addK('00','144.43700','CW','1k',60,'F1ZXK   ','KOKO Balise Montigny 78','SEL');
 addK('00','50.47000','CW','1k',60,'F1ZUD   ','KOKO Balise Rosny 94','SEL');
@@ -2221,15 +2221,6 @@ addK('00','439.52500','D-STAR','12.5k',80,'F5ZGV   ','KOKO Relais D-Star Roissy 
 addK('00','439.55000','YSF','12.5k',80,'F1ZDI   ','KOKO Relais YSF Paris 75','SEL');
 </script>
 <script id="koko-b2">
-addK('08','467.61250','DMR','12.5k',80,'PM-VO95 ','KOKO PM Cormeille/Ermont/Eaubonne','SEL');
-addK('08','464.22500','DMR','12.5k',80,'PM-FRANC','KOKO PM Franconville/Sannois','SEL');
-addK('08','468.80000','DMR','12.5k',80,'PM-ENGHN','KOKO PM Enghien','SEL');
-addK('08','466.51250','DMR','12.5k',80,'PAPE2026','KOKO Orga Visite du Pape 2026','SEL');
-addK('09','466.05250','POCSAG','12.5k',75,'POCSAG0 ','KOKO POCSAG Freq1','SEL');
-addK('09','466.21000','POCSAG','12.5k',75,'POCSAG1 ','KOKO POCSAG Freq3','SEL');
-addK('09','467.17500','POCSAG','12.5k',75,'POCSAG2 ','KOKO POCSAG Freq2','SEL');
-addK('10','466.72500','DMR','12.5k',80,'QUAI17-K','KOKO Quai17 Karim','SEL');
-addK('10','464.47800','DMR','12.5k',80,'MOUSSA  ','KOKO Moussa DMR','SEL');
 addK('12','101.50000','WFM','100k',40,'NOVA-FM ','KOKO Radio NOVA Paris','SEL');
 addK('12','181.93600','DAB+','100k',0,'DAB-6A  ','KOKO DAB+ Canal 6A Paris','NORM');
 addK('12','187.07200','DAB+','100k',0,'DAB-6D  ','KOKO DAB+ Canal 6D Paris','NORM');
@@ -2240,7 +2231,7 @@ addK('03','1090.00000','AM','100k',50,'ADSB1090','ADS-B Avions 1090 MHz','NORM')
 </script>
 <script id="koko-b3">
 (function(){
- var K='r8500_koko_v7', db=JSON.parse(localStorage.getItem(K)||'null');
+ var K='r8500_koko_v8', db=JSON.parse(localStorage.getItem(K)||'null');
  if(!db){db={};Object.keys(KDB).forEach(function(b){db[b]=[];for(var i=0;i<50;i++){var x=KDB[b][1][i];db[b].push(x?Object.assign({ch:('000'+i).slice(-3)},x):{ch:('000'+i).slice(-3),f:'',m:'FM',ts:'12.5k',sql:80,name:'',desc:'',sc:'NORM'});}});localStorage.setItem(K,JSON.stringify(db));}
  var sel=document.getElementById('rpro-bk'), clip=null;
  if(sel) sel.innerHTML=Object.keys(KDB).map(function(b){return '<option value="'+b+'">Banque '+b+' ['+KDB[b][0]+']</option>';}).join('');
@@ -2258,10 +2249,10 @@ addK('03','1090.00000','AM','100k',50,'ADSB1090','ADS-B Avions 1090 MHz','NORM')
 window.rproReadRig=async function(){
  var b=document.getElementById('rpro-bk').value, bk=parseInt(b,10)||0;
  var r=await fetch('/api/mem?a=read&bk='+bk+'&n=10').then(function(x){return x.json();});
- if(r&&r.ok){var K='r8500_koko_v7',db=JSON.parse(localStorage.getItem(K)||'{}');r.rows.forEach(function(x){if(x.f>0&&db[b]&&db[b][x.ch]){db[b][x.ch].f=(x.f/1e6).toFixed(5);db[b][x.ch].m=x.m;}});localStorage.setItem(K,JSON.stringify(db));if(window.rproLoadBank)rproLoadBank();alert('10 premiers canaux lus depuis le IC-R8500 !');}
+ if(r&&r.ok){var K='r8500_koko_v8',db=JSON.parse(localStorage.getItem(K)||'{}');r.rows.forEach(function(x){if(x.f>0&&db[b]&&db[b][x.ch]){db[b][x.ch].f=(x.f/1e6).toFixed(5);db[b][x.ch].m=x.m;}});localStorage.setItem(K,JSON.stringify(db));if(window.rproLoadBank)rproLoadBank();alert('10 premiers canaux lus depuis le IC-R8500 !');}
 };
 window.rproWriteRig=async function(){
- var b=document.getElementById('rpro-bk').value, bk=parseInt(b,10)||0, K='r8500_koko_v7', db=JSON.parse(localStorage.getItem(K)||'{}'), cnt=0;
+ var b=document.getElementById('rpro-bk').value, bk=parseInt(b,10)||0, K='r8500_koko_v8', db=JSON.parse(localStorage.getItem(K)||'{}'), cnt=0;
  for(var i=0;i<(db[b]||[]).length;i++){var r=db[b][i];if(r&&r.f){var rm=(r.m=='DMR'||r.m=='TETRA'||r.m=='POCSAG')?'FM':(r.m=='DAB+'?'WFM':r.m);await fetch('/api/mem?a=write&bk='+bk+'&ch='+i+'&f='+Math.round(parseFloat(r.f)*1e6)+'&m='+rm);cnt++;}}
  alert(cnt+' canaux écrits dans la mémoire du IC-R8500 !');
 };
@@ -2361,7 +2352,7 @@ window.rproWriteRig=async function(){
 </style>
 <script id="simple-bank-ui">
 (function(){
-  var K='r8500_koko_v7';
+  var K='r8500_koko_v8';
   function getDB(){ return JSON.parse(localStorage.getItem(K)||'{}'); }
   function putDB(d){ localStorage.setItem(K, JSON.stringify(d)); }
 
