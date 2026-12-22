@@ -3,3 +3,4 @@ __pycache__/
 *.log
 *.tar.gz
 kpi_history.json
+icr8500_clean.png
