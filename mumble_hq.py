@@ -17,7 +17,7 @@ import pymumble_py3
 
 CFG_P = "/home/koko/mumble_cfg.json"
 def load_cfg():
-    d = {"srv": "192.168.2.23", "port": 64738, "user": "KoKo_ICR8500", "pwd": "", "chan": "Salon", "bw": 64000, "gain": 80, "vox": -75, "dev": "plug:mp3cap", "enabled": True}
+    d = {"srv": os.environ.get("MUMBLE_SRV", ""), "port": 64738, "user": "KoKo_ICR8500", "pwd": "", "chan": "Salon", "bw": 64000, "gain": 80, "vox": -75, "dev": "plug:mp3cap", "enabled": True}
     if os.path.exists(CFG_P):
         try: d.update(json.load(open(CFG_P)))
         except Exception: pass

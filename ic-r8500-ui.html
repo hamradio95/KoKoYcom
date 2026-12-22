@@ -346,7 +346,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:11px">
     <div style="background:#080b12;border:1px solid #1e293b;padding:8px;border-radius:5px">
       <b style="color:#4ade80">🎙️ CLIENT MUMBLE (OPUS 64 kbps)</b><br><br>
-      Serveur : <input id="mb-host" value="192.168.2.23" style="width:110px;background:#111827;color:#fff;border:1px solid #334155"> Port : <input id="mb-port" value="64738" style="width:55px;background:#111827;color:#fff;border:1px solid #334155"><br><br>
+      Serveur : <input id="mb-host" value="" placeholder="serveur-mumble" style="width:110px;background:#111827;color:#fff;border:1px solid #334155"> Port : <input id="mb-port" value="64738" style="width:55px;background:#111827;color:#fff;border:1px solid #334155"><br><br>
       Pseudo : <input id="mb-user" value="IC-R8500_Studio" style="width:120px;background:#111827;color:#fff;border:1px solid #334155"> Salon : <input id="mb-chan" value="Root" style="width:80px;background:#111827;color:#fff;border:1px solid #334155"><br><br>
       <button class="btn" style="background:#14532d;color:#4ade80;padding:4px 8px" onclick="fetch((typeof API!=='undefined'?API:'')+'/api/mixer/mb_ctrl?a=start')">▶ CONNECTER</button>
       <button class="btn" style="background:#7f1d1d;color:#fca5a5;padding:4px 8px" onclick="fetch((typeof API!=='undefined'?API:'')+'/api/mixer/mb_ctrl?a=stop')">⏹ COUPER</button>
@@ -361,7 +361,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
     </div><div style="margin-top:10px;background:#080b12;border:1px solid #1e293b;padding:10px;border-radius:5px;font-size:10.5px;line-height:1.45;color:#cbd5e1">
   <b style="color:#facc15"><div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:11px">
   <div style="background:#080b12;border:1px solid #1e293b;padding:8px;border-radius:5px">
-    <b style="color:#4ade80">👥 SALONS &amp; CONNECTÉS MUMBLE (192.168.2.23)</b>
+    <b style="color:#4ade80">👥 SALONS &amp; CONNECTÉS MUMBLE (serveur Mumble)</b>
     <div id="mb-rooms-box" style="margin-top:6px;color:#cbd5e1">Chargement des salons et utilisateurs...</div>
   </div>
   <div style="background:#080b12;border:1px solid #1e293b;padding:8px;border-radius:5px">
@@ -583,7 +583,7 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
         </table>
       </div>
     </div></div><div class="card"></div><script>
-const API = location.port === '8090' ? '' : 'http://192.168.2.45:8090';
+const API = location.port === '8090' ? '' : 'http://' + location.hostname + ':8090';
 let freq = 101500000, step = 12500, lock = false, buf = '', pts = [], ang = 0;
 function _oldVis(m){ document.body.classList.toggle('draw', m==='draw'); document.getElementById('bPh').classList.toggle('on', m==='photo'); document.getElementById('bDr').classList.toggle('on', m==='draw'); }
 function fmt(hz){ const s = String(Math.max(0, Math.round(hz))).padStart(9,'0'); return parseInt(s.slice(0,-6),10) + '.' + s.slice(-6,-3) + '.' + s.slice(-3); }
@@ -598,7 +598,7 @@ async function stp(d){ if(lock)return; freq+=d*step; upd(); try{ await fetch(API
 async function mod(m){ const _l=document.getElementById('lMd'); if(_l)_l.textContent=m; document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('led',b.dataset.m===m)); try{ await fetch(API+'/api/tune?f='+freq+'&m='+m); }catch(e){} }
 async function sql(v){ document.getElementById('sV').textContent=v; document.getElementById('lSq').textContent=v; try{ await fetch(API+'/api/sql?v='+v); }catch(e){} }
 document.getElementById('dial').addEventListener('wheel',e=>{ e.preventDefault(); if(lock)return; const d=e.deltaY<0?1:-1; ang+=d*18; document.getElementById('dial').style.transform='rotate('+ang+'deg)'; stp(d); },{passive:false});
-async function pStat(){ try{ const d=await (await fetch(API+'/api/status')).json(); document.getElementById('dot').classList.toggle('off',!d.radio); document.getElementById('stTxt').textContent=d.radio?'RIG/CTRL EN LIGNE — 192.168.2.45':'RADIO HORS LIGNE'; if(d.freq>0&&!buf&&!(window._kpBuf&&window._kpBuf.length)){ freq=d.freq; upd(); } try{window._stat=d}catch(e){}
+async function pStat(){ try{ const d=await (await fetch(API+'/api/status')).json(); document.getElementById('dot').classList.toggle('off',!d.radio); document.getElementById('stTxt').textContent=d.radio?'RIG/CTRL EN LIGNE':'RADIO HORS LIGNE'; if(d.freq>0&&!buf&&!(window._kpBuf&&window._kpBuf.length)){ freq=d.freq; upd(); } try{window._stat=d}catch(e){}
       if(d.freq>0){ try{ const _m=RX_MEMS.find(x=>Math.abs(x.f*1e6-d.freq)<5000); const _nm=document.getElementById('lcd-mem-name'),_ch=document.getElementById('lcd-ch-num'); if(_nm&&_ch){ if(_m){ _nm.textContent=_m.bk+'  '+_m.name; _ch.textContent=_m.ch; } else { _nm.textContent='VFO '+(d.freq/1e6).toFixed(3)+' MHz'; _ch.textContent='--'; } } }catch(e){} } else { try{ const _nm=document.getElementById('lcd-mem-name'),_ch=document.getElementById('lcd-ch-num'); if(_nm&&!d.radio)_nm.textContent='HORS LIGNE'; if(_ch&&!d.radio)_ch.textContent='--'; }catch(e){} }
       if(d.mode){ const _l=document.getElementById('lMd'); if(_l)_l.textContent=d.mode; document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('led',b.dataset.m===d.mode)); } }catch(e){ document.getElementById('dot').classList.add('off'); } }
 async function pDec(){ try{ const d=await (await fetch(API+'/api/decod')).json(); if(d.lines){ const b=document.getElementById('dBox'); b.textContent=d.lines.length?d.lines.join('\n'):'Aucune trame.'; b.scrollTop=b.scrollHeight; } }catch(e){} }
@@ -1490,7 +1490,7 @@ setInterval(async ()=>{
     if(uBox && j){
       const chans = (j.chans||['Root']).map(c=>'#'+c).join(' ');
       const users = (j.users||[]).map(u=>`<div style="color:#4ade80;font-size:10.5px">🟢 <b>${u.name}</b> <span style="color:#94a3b8">[${u.chan}]</span></div>`).join('') || '<div style="color:#94a3b8;font-size:10px">Aucun utilisateur connecté</div>';
-      uBox.innerHTML = `<b style="color:#38bdf8;font-size:11px">👥 SALONS &amp; CONNECTÉS MUMBLE (192.168.2.23)</b><div style="margin:4px 0;font-size:10px;color:#cbd5e1">Salons : <b style="color:#4ade80">${chans}</b></div>${users}`;
+      uBox.innerHTML = `<b style="color:#38bdf8;font-size:11px">👥 SALONS &amp; CONNECTÉS MUMBLE (serveur Mumble)</b><div style="margin:4px 0;font-size:10px;color:#cbd5e1">Salons : <b style="color:#4ade80">${chans}</b></div>${users}`;
     }
     if(j && j.ping_ms) document.getElementById('kpi-ping').textContent = j.ping_ms + ' ms';
   }catch(e){}
@@ -2195,8 +2195,8 @@ img{max-width:100%;height:auto}
         <option value="mqtt">MQTT / Zigbee2MQTT (IP/topic)</option>
       </select>
     </label>
-    <label>Prise 220V Amont : <input id="rpro-z220" placeholder="ex: 192.168.2.150" onchange="rproSaveDomo()"></label>
-    <label>Relais 12V/13.8V Aval : <input id="rpro-z12" placeholder="ex: 192.168.2.151" onchange="rproSaveDomo()"></label>
+    <label>Prise 220V Amont : <input id="rpro-z220" placeholder="ex: 192.168.0.150" onchange="rproSaveDomo()"></label>
+    <label>Relais 12V/13.8V Aval : <input id="rpro-z12" placeholder="ex: 192.168.0.151" onchange="rproSaveDomo()"></label>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
     <button onclick="rproPwr(1)" style="background:#065f46!important;border-color:#10b981!important;color:#fff!important">⚡ Allumer Station (220V→12V→Radio)</button>

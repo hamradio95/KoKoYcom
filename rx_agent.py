@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rx_agent.py — Agent remote IC-R8500 (kokoblack 192.168.2.24)
+# rx_agent.py — Agent remote IC-R8500 (KoKoYCOM remote agent)
 # API: /health /api/status /api/tune /api/step /api/sql /api/audio /api/spec
 import subprocess, threading, time, os, json, re
 from flask import Flask, request, jsonify, Response
@@ -13,7 +13,7 @@ def cors(resp):
     return resp
 
 PORT = 8090
-TTY = os.environ.get("RX_TTY", "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AG15H52P-if00-port0")
+TTY = os.environ.get("RX_TTY", "/dev/ttyUSB0")
 MODEL = os.environ.get("RX_MODEL", "3042")   # IC-R8500 = RIG_MODEL_ICR8500 (rigctl -l)
 RTL = os.environ.get("RTL_FREQ", "")          # frequence forcee rtl_fm (vide = suit la radio)
 _lock = threading.Lock()
@@ -414,7 +414,7 @@ def index():
 
 # ==================== ICOM IC-706 (Pilote CI-V direct ultra-rapide 0x4E) ====================
 import serial as _ser
-TTY706 = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AG15H52P-if00-port0"
+TTY706 = "/dev/ttyUSB0"
 SPD706 = 19200
 ADDR706 = 0x4E
 _st706 = {"freq": 145500000, "mode": "NFM", "sql": -100, "ptt": False, "radio": False}
@@ -629,7 +629,7 @@ def mixer_mumble():
     act = request.args.get("act", "")
     subprocess.run(["pkill", "-f", "mumble://"])
     if act == "start":
-        subprocess.Popen("sudo -u koko DISPLAY=:0 nohup mumble mumble://KoKo_MP3@192.168.2.23:64738 >/dev/null 2>&1 &", shell=True)
+        subprocess.Popen("sudo -u koko DISPLAY=:0 nohup mumble mumble://" + os.environ.get("MUMBLE_USER","USER") + "@" + os.environ.get("MUMBLE_SRV","127.0.0.1") + ":64738 >/dev/null 2>&1 &", shell=True)
     time.sleep(0.015)
     return jsonify(ok=True, mumble=_mumble_running())
 
