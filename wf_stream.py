@@ -39,7 +39,7 @@ class AudioProbe:
                     await asyncio.sleep(1.0)
                     continue
                 proc = await asyncio.create_subprocess_exec(
-                    "arecord", "-D", "mp3cap", "-f", "S16_LE", "-r", "24000", "-c", "1", "-t", "raw",
+                    "arecord", "-D", "plug:mp3cap", "-f", "S16_LE", "-r", "24000", "-c", "1", "-t", "raw",
                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL
                 )
                 w_af = np.hanning(2048).astype(np.float32)
@@ -82,7 +82,7 @@ async def main():
         finally: clients.remove(ws)
 
     async def pump():
-        subprocess.run(["pkill", "-9", "-f", "rtl_tcp|rtl_sdr"], check=False)
+        # pkill supprimé : tue le rtl_tcp que wf_stream vient de lancer
         await asyncio.sleep(0.5)
         subprocess.Popen(["rtl_tcp", "-a", "127.0.0.1", "-p", "1234"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         await asyncio.sleep(2.5)
