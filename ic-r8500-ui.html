@@ -394,28 +394,6 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
   overflow: hidden !important;
 }
 </style>
-
-<style id="mx-matrix-css">
-#mx-matrix th, #mx-matrix td { border:1px solid #1e293b; padding:4px 6px; text-align:center; }
-#mx-matrix th { background:#0d131f; color:#38bdf8; font-weight:700; position:sticky; top:0; }
-#mx-matrix td.mx-in-label { text-align:left; background:#0a0f1a; color:#e5e9f0; white-space:nowrap; }
-#mx-matrix td.mx-out-head { background:#0a1a0f; color:#4ade80; }
-#mx-matrix input[type="checkbox"] { accent-color:#22c55e; transform:scale(1.1); cursor:pointer; }
-#mx-matrix tr.mx-in-off { opacity:0.45; }
-#mx-matrix .mx-vis-btn { background:#1e293b; color:#94a3b8; border:1px solid #334155; border-radius:3px; padding:1px 5px; font:9px monospace; cursor:pointer; }
-#mx-matrix .mx-vis-btn.on { background:#14532d; color:#4ade80; border-color:#22c55e; }
-.svc-card { display:flex; align-items:center; justify-content:space-between; gap:6px; background:#0d131f; border:1px solid #334155; border-radius:5px; padding:5px 8px; font:10px monospace; }
-.svc-card .svc-dot { width:9px; height:9px; border-radius:50%; display:inline-block; margin-right:5px; }
-.svc-card .svc-dot.on { background:#22c55e; box-shadow:0 0 6px #22c55e; }
-.svc-card .svc-dot.off { background:#ef4444; }
-.svc-card .svc-name { color:#e5e9f0; font-weight:700; }
-.svc-card .svc-rel { background:#1e293b; color:#38bdf8; border:1px solid #0284c7; border-radius:3px; padding:2px 6px; font:9px monospace; cursor:pointer; }
-.svc-card .svc-rel:disabled { opacity:0.5; cursor:wait; }
-/* Masquer KoKoStudio et Décodeur dans Options */
-body.opt-mode #svc-kokostudio, body.opt-mode #svc-decodeur { display:none !important; }
-/* Supprimer le bouton collé à gauche */
-.left-collant, .shack-btn { left:auto !important; position:static !important; }
-</style>
 </head><body>
 <div style="max-width:100%;margin:8px auto;background:#111622;border:1px solid #2b3446;border-radius:8px;padding:8px 12px;font-family:monospace">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -729,54 +707,53 @@ setInterval(pStat,1500); setInterval(pDec,2500); pStat(); pDec(); pSpec();
 #af-m-pk,#af-m-rms,#af-m-dev,#af-m-sin,#af-m-hz{display:inline-block!important;white-space:nowrap!important;overflow:hidden!important;font-variant-numeric:tabular-nums!important;box-sizing:border-box!important}
 #wf-peak-readout{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pot-val{font-variant-numeric:tabular-nums}
-</style>
-<div id="pro-mixer">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b>🎛️ CONSOLE STUDIO — MATRICE DE ROUTAGE IN × OUT</b>
-    <span style="font-size:10px;color:#94a3b8">Hardware + Software · Câblage visuel · Réglage fin</span>
-  </div>
-
-  <!-- Bloc état des services -->
-  <div id="svc-state-box" style="background:#06090f;border:1px solid #262c3a;border-radius:6px;padding:8px;margin-bottom:8px">
-    <div style="font:800 10px monospace;color:#38bdf8;margin-bottom:6px">🛰️ ÉTAT DES SERVICES</div>
-    <div id="svc-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px"></div>
-  </div>
-
-  <!-- Matrice IN x OUT -->
-  <div id="mx-matrix-wrap" style="overflow-x:auto;background:#030509;border:1px solid #1e293b;border-radius:6px;padding:8px">
-    <table id="mx-matrix" style="border-collapse:collapse;font:11px monospace;color:#e5e9f0;width:100%">
-      <thead id="mx-matrix-head"></thead>
-      <tbody id="mx-matrix-body"></tbody>
-    </table>
-  </div>
-
-  <!-- Options VOX Mumble -->
-  <div id="mx-vox-box" style="background:#06090f;border:1px solid #262c3a;border-radius:6px;padding:8px;margin-top:8px">
-    <div style="font:800 10px monospace;color:#c084fc;margin-bottom:6px">🎙️ OPTIONS AVANCÉES MUMBLE — VOX</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
-      <label style="font:10px monospace;color:#94a3b8">Seuil VOX (dB)
-        <input id="vox-threshold" type="range" min="-60" max="0" value="-30" style="width:100%">
-        <b id="vox-threshold-v" style="color:#38bdf8">-30 dB</b>
-      </label>
-      <label style="font:10px monospace;color:#94a3b8">Délai anti-retour (ms)
-        <input id="vox-delay" type="range" min="0" max="500" value="120" style="width:100%">
-        <b id="vox-delay-v" style="color:#38bdf8">120 ms</b>
-      </label>
-      <label style="font:10px monospace;color:#94a3b8">Filtre passe-haut (Hz)
-        <input id="vox-hpf" type="range" min="0" max="300" value="80" style="width:100%">
-        <b id="vox-hpf-v" style="color:#38bdf8">80 Hz</b>
-      </label>
-      <label style="font:10px monospace;color:#94a3b8;display:flex;align-items:center;gap:6px">
-        <input id="vox-anticlick" type="checkbox" checked style="accent-color:#22c55e"> Anti-clic
-      </label>
-    </div>
-    <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
-      <button id="vox-save" style="background:#1e293b;color:#38bdf8;border:1px solid #0284c7;border-radius:4px;padding:4px 10px;font:700 10px monospace;cursor:pointer">💾 Enregistrer VOX</button>
-      <span id="vox-status" style="font:10px monospace;color:#94a3b8"></span>
-    </div>
-  </div>
+</style><div id="pro-mixer">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b>🎛️ CONSOLE STUDIO — SOUND BLASTER MP3+</b>
+<span style="font-size:10px;color:#94a3b8">SONAGRAMME HD · 6 VOIES · EQ (-12/+12dB)</span></div>
+<div style="background:#06090f;border:1px solid #262c3a;border-radius:6px;padding:8px;margin:8px 0">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font:800 10px monospace">
+<span style="color:#38bdf8">🔬 ANALYSE AUDIO PRO (OSCILLOSCOPE + FFT + SONAGRAMME)</span>
+<div style="display:flex;gap:4px;font-variant-numeric:tabular-nums">
+<span id="af-m-pk" style="width:112px;text-align:center;background:#0d131f;border:1px solid #334155;padding:2px;border-radius:4px;color:#4ade80">PEAK: -90.0dB</span>
+<span id="af-m-rms" style="width:108px;text-align:center;background:#0d131f;border:1px solid #334155;padding:2px;border-radius:4px;color:#38bdf8">RMS: -90.0dB</span>
+<span id="af-m-dev" style="width:118px;text-align:center;background:#0d131f;border:1px solid #334155;padding:2px;border-radius:4px;color:#facc15">DÉV: 0.00kHz</span>
+<span id="af-m-sin" style="width:152px;text-align:center;background:#0d131f;border:1px solid #334155;padding:2px;border-radius:4px;color:#c084fc">SNR:0.0dB | THD:0%</span>
+<span id="af-m-hz" style="width:92px;text-align:center;background:#0d131f;border:1px solid #334155;padding:2px;border-radius:4px;color:#fff">TON: ---Hz</span>
+</div></div>
+<div style="display:grid;grid-template-columns:230px 1fr 220px;gap:8px">
+<div style="background:#030509;border:1px solid #1e293b;border-radius:4px;padding:4px">
+<div style="font:700 9px monospace;color:#64748b;margin-bottom:2px">OSCILLOSCOPE BF</div>
+<canvas id="af-osc" width="260" height="145" style="width:100%;height:145px;display:block"></canvas></div>
+<div style="background:#030509;border:1px solid #1e293b;border-radius:4px;padding:4px">
+<div style="display:flex;justify-content:space-between;font:700 9px monospace;color:#64748b;margin-bottom:2px">
+<span>SPECTRE AF (30Hz → 16kHz) &amp; SONAGRAMME HD</span><span>30Hz · 300Hz · 1kHz · 3kHz · 8kHz · 16kHz</span></div>
+<canvas id="rta-cv" width="840" height="72" style="width:100%;height:72px;display:block"></canvas>
+<canvas id="au-wf" width="840" height="73" style="width:100%;height:73px;display:block;border-top:1px solid #1e293b"></canvas></div><div style="background:#030509;border:1px solid #1e293b;border-radius:4px;padding:4px"><div style="display:flex;justify-content:space-between;font:700 9px monospace;color:#94a3b8;margin-bottom:2px"><span>RADAR LOUDNESS RTW</span><span id="rtw-lra" style="color:#facc15">LRA 0.0</span></div><canvas id="rtw-cv" width="210" height="145" style="width:100%;height:145px;display:block"></canvas></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid #1e293b;font:700 10px monospace">
+<span style="color:#94a3b8">🧩 DÉCODEURS CLI :</span><div id="dec-btns" style="display:flex;gap:5px;flex-wrap:wrap">
+<button class="mb on" style="width:auto;padding:3px 8px;margin:0" onclick="actDec(this,'dmr')">📻 DMR/YSF</button>
+<button class="mb" style="width:auto;padding:3px 8px;margin:0" onclick="actDec(this,'pocsag')">📟 POCSAG</button>
+<button class="mb" style="width:auto;padding:3px 8px;margin:0" onclick="actDec(this,'tetra')">🛰️ TETRA</button>
+<button class="mb" style="width:auto;padding:3px 8px;margin:0" onclick="actDec(this,'aprs')">📡 APRS</button>
+<button class="mb" style="width:auto;padding:3px 8px;margin:0" onclick="actDec(this,'rtty')">⌨️ RTTY/FT8</button>
+</div></div>
 </div>
-
+<div class="mx-split">
+<div class="mx-zone"><div class="mx-ztitle" style="color:#38bdf8"><span>⬅️ ENTRÉES</span><span id="mx-src-lbl">REC: LINE</span></div><div class="mx-row">
+<div class="strip" data-sid="s1"><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s1',this.checked)"> SHACK</label><b>IN 1 · LINE</b><div class="eq-box"><div class="eq-r"><span>GRV</span><input type="range" id="eq-b1" min="0" max="100" value="50" onchange="mxS('bass',this.value)"><b id="db-b1">0dB</b></div><div class="eq-r"><span>AIG</span><input type="range" id="eq-t1" min="0" max="100" value="50" onchange="mxS('treble',this.value)"><b id="db-t1">0dB</b></div></div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" id="f-line" min="0" max="100" value="70" onchange="mxS('line_play',this.value)"><div class="vu" id="vu-line"></div></div><span id="v-line" style="color:#38bdf8;font-weight:800">70%</span><div class="strip-btns"><button class="mb bl" id="b-cl" onclick="mxS('cap_src','Line')">🎙️ REC</button><button class="mb on" id="b-ml" onclick="mxT('line_on')">🟢 ON</button></div></div>
+<div class="strip" data-sid="s2"><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s2',this.checked)"> SHACK</label><b>IN 2 · MIC</b><div class="eq-box"><div class="eq-r"><span>GRV</span><input type="range" id="eq-b2" min="0" max="100" value="50" onchange="mxS('bass',this.value)"><b id="db-b2">0dB</b></div><div class="eq-r"><span>AIG</span><input type="range" id="eq-t2" min="0" max="100" value="50" onchange="mxS('treble',this.value)"><b id="db-t2">0dB</b></div></div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" id="f-mic" min="0" max="100" value="0" onchange="mxS('mic_play',this.value)"><div class="vu" id="vu-mic"></div></div><span id="v-mic" style="color:#38bdf8;font-weight:800">0%</span><div class="strip-btns"><button class="mb" id="b-cm" onclick="mxS('cap_src','Mic')">🎙️ REC</button><button class="mb" id="b-bo" onclick="mxT('mic_boost')">⚡+20dB</button><button class="mb rd" id="b-mm" onclick="mxT('mic_on')">🔴 OFF</button></div></div>
+<div class="strip" data-sid="s3"><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s3',this.checked)"> SHACK</label><b>IN 3 · OPTIQUE</b><div class="eq-box" style="text-align:center;color:#94a3b8">GAIN REC<br><b id="v-cap" style="color:#38bdf8">70%</b></div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" id="f-cap" min="0" max="100" value="70" onchange="mxS('cap_vol',this.value)"><div class="vu" id="vu-opt"></div></div><span style="font-size:9px;color:#64748b">REC LVL</span><div class="strip-btns"><button class="mb" id="b-co" onclick="mxS('cap_src','IEC958 In')">💠 SPDIF</button><button class="mb rd" id="b-dg" onclick="mxT('dig_in')">🔴 OFF</button></div></div>
+</div></div>
+<div class="mx-zone"><div class="mx-ztitle" style="color:#4ade80"><span>SORTIES ➡️</span><span id="mx-mb-top">MUMBLE: ON</span></div><div class="mx-row">
+<div class="strip" data-sid="s4" style=""><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s4',this.checked)"> SHACK</label><b style="color:#4ade80">OUT 1 · HP/LOOP</b><div class="eq-box" style="text-align:center;color:#94a3b8">RETOUR HP</div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" min="0" max="100" value="70" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=hp&v='+this.value)"><div class="vu"></div></div><span style="color:#4ade80;font-weight:800">70%</span><div class="strip-btns"><button class="mb on" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🟢 ON':'🔴 OFF'">🟢 ON</button></div></div>
+<div class="strip" data-sid="s5" style=""><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s5',this.checked)"> SHACK</label><b style="color:#4ade80">OUT 2 · MUMBLE</b><div class="eq-box" style="text-align:center;color:#94a3b8">VOIP 96K</div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" min="0" max="100" value="75" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=mumble&v='+this.value)"><div class="vu"></div></div><span style="color:#4ade80;font-weight:800">75%</span><div class="strip-btns"><button class="mb on" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🟢 ON':'🔴 OFF'">🟢 ON</button></div></div>
+<div class="strip" data-sid="s6" style="background:rgba(127,29,29,0.28);border-color:#7f1d1d;"><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s6',this.checked)"> SHACK</label><b style="color:#f87171">MASTER OUT</b><div class="eq-box" style="text-align:center;color:#94a3b8">BUS MIX</div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" min="0" max="100" value="85" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=master&v='+this.value)"><div class="vu"></div></div><span style="color:#f87171;font-weight:800">85%</span><div class="strip-btns"><button class="mb on" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🟢 ON':'🔴 OFF'">🟢 ON</button></div></div>
+<div class="strip" data-sid="s7" style=""><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s7',this.checked)"> SHACK</label><b style="color:#38bdf8">OUT 3 · DSD/TETRA</b><div class="eq-box" style="text-align:center;color:#94a3b8">DÉCODEURS</div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" min="0" max="100" value="75" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=dsd&v='+this.value)"><div class="vu"></div></div><span style="color:#38bdf8;font-weight:800">75%</span><div class="strip-btns"><button class="mb on" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🟢 ON':'🔴 OFF'">🟢 ON</button></div></div>
+<div class="strip" data-sid="s8" style=""><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s8',this.checked)"> SHACK</label><b style="color:#facc15">OUT 4 · POSTE RX</b><div class="eq-box" style="text-align:center;color:#94a3b8">VOLUME RX</div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" min="0" max="100" value="85" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=poste&v='+this.value)"><div class="vu"></div></div><span style="color:#facc15;font-weight:800">85%</span><div class="strip-btns"><button class="mb on" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🟢 ON':'🔴 OFF'">🟢 ON</button></div></div>
+<div class="strip" data-sid="s9" style=""><label class="shack-cb" style="display:none;align-items:center;justify-content:center;gap:4px;background:#0f172a;border:1px solid #38bdf8;border-radius:4px;padding:2px 4px;margin-bottom:3px;font-size:9px;color:#38bdf8;cursor:pointer"><input type="checkbox" checked style="accent-color:#22c55e" onchange="togStrip('s9',this.checked)"> SHACK</label><b style="color:#c084fc">OUT 5 · CASQUE / SPDIF</b><div class="eq-box" style="text-align:center;color:#94a3b8">OPTIQUE</div><div class="f-box"><div class="db-s"><span>+6</span><span>0</span><span>-12</span><span>-30</span><span>-∞</span></div><input type="range" min="0" max="100" value="75" oninput="this.parentElement.nextElementSibling.textContent=this.value+'%';fetch((typeof API!=='undefined'?API:'')+'/api/mixer/vol?c=casque&v='+this.value)"><div class="vu"></div></div><span style="color:#c084fc;font-weight:800">75%</span><div class="strip-btns"><button class="mb on" onclick="this.classList.toggle('on');this.textContent=this.classList.contains('on')?'🟢 ON':'🔴 OFF'">🟢 ON</button></div></div>
+</div></div></div>
+</div>
 <script id="mx-js">
 let _m={}, _pk=new Array(31).fill(-90), _pkT=new Array(31).fill(0);
 ['vu-line','vu-mic','vu-opt','vu-hp','vu-mb','vu-mst'].forEach(id=>{let e=document.getElementById(id);if(e)for(let i=0;i<20;i++)e.innerHTML+='<div class="'+(i<13?'g':i<17?'y':'r')+'"></div>';});
@@ -3029,197 +3006,4 @@ window.rproWriteRig=async function(){
     });
   }, 800);
 })();
-</script>
-<script id="mx-matrix-js">
-(function(){
-  const API = (typeof API !== 'undefined') ? API : '';
-  // Liste IN / OUT (Hardware + Software)
-  const IN = [
-    {id:'line',   label:'IN 1 · LINE (HW)',   hw:true},
-    {id:'mic',    label:'IN 2 · MIC (HW)',    hw:true},
-    {id:'opt',    label:'IN 3 · OPTIQUE (HW)',hw:true},
-    {id:'sdr',    label:'SDR (SW)',            hw:false},
-    {id:'dec',    label:'DÉCODEUR (SW)',       hw:false},
-    {id:'mumble', label:'MUMBLE IN (SW)',      hw:false},
-    {id:'usicom', label:'USB ICOM IN (SW)',    hw:false},
-    {id:'usson',  label:'USB SON IN (SW)',     hw:false}
-  ];
-  const OUT = [
-    {id:'hp',     label:'HP/LOOP (HW)',        hw:true},
-    {id:'poste',  label:'POSTE RX (HW)',       hw:true},
-    {id:'casque', label:'CASQUE/SPDIF (HW)',   hw:true},
-    {id:'mumble', label:'MUMBLE OUT (SW)',     hw:false},
-    {id:'dsd',    label:'DSD/TETRA (SW)',      hw:false},
-    {id:'usicom', label:'USB ICOM OUT (SW)',   hw:false},
-    {id:'usson',  label:'USB SON OUT (SW)',    hw:false},
-    {id:'master', label:'MASTER BUS (SW)',     hw:false}
-  ];
-
-  // État des routages et visibilités (localStorage)
-  const ST = JSON.parse(localStorage.getItem('koko_mx_routing') || '{}');
-  ST.routes = ST.routes || {};
-  ST.vis_in = ST.vis_in || {};
-  ST.vis_out = ST.vis_out || {};
-  function save(){ localStorage.setItem('koko_mx_routing', JSON.stringify(ST)); }
-
-  function routeKey(inId, outId){ return inId + '>' + outId; }
-
-  function buildMatrix(){
-    const thead = document.getElementById('mx-matrix-head');
-    const tbody = document.getElementById('mx-matrix-body');
-    if(!thead || !tbody) return;
-    // Header : 1re col = IN, puis OUT + colonne visibilité OUT
-    let h = '<tr><th style="text-align:left">⬅️ IN / OUT ➡️</th>';
-    OUT.forEach(o => { h += '<th class="mx-out-head" data-out="'+o.id+'">'+o.label+'</th>'; });
-    h += '<th>👁️ Accueil</th></tr>';
-    thead.innerHTML = h;
-
-    // Body
-    let b = '';
-    IN.forEach(inp => {
-      const inVis = ST.vis_in[inp.id] !== false;
-      b += '<tr data-in="'+inp.id+'"'+(inVis?'':' class="mx-in-off"')+'>';
-      b += '<td class="mx-in-label"><button class="mx-vis-btn'+(inVis?' on':'')+'" data-vis-in="'+inp.id+'">👁️</button> '+inp.label+'</td>';
-      OUT.forEach(o => {
-        const k = routeKey(inp.id, o.id);
-        const on = !!ST.routes[k];
-        b += '<td><input type="checkbox" data-route="'+k+'"'+(on?' checked':'')+'></td>';
-      });
-      b += '<td><button class="mx-vis-btn'+(inVis?' on':'')+'" data-vis-in="'+inp.id+'">'+(inVis?'OUI':'NON')+'</button></td>';
-      b += '</tr>';
-    });
-    // Ligne visibilité OUT
-    b += '<tr><td class="mx-in-label" style="color:#4ade80">👁️ Visibilité OUT</td>';
-    OUT.forEach(o => {
-      const v = ST.vis_out[o.id] !== false;
-      b += '<td><button class="mx-vis-btn'+(v?' on':'')+'" data-vis-out="'+o.id+'">'+(v?'OUI':'NON')+'</button></td>';
-    });
-    b += '<td></td></tr>';
-    tbody.innerHTML = b;
-
-    // Événements
-    tbody.querySelectorAll('input[data-route]').forEach(cb => {
-      cb.onchange = () => {
-        ST.routes[cb.dataset.route] = cb.checked;
-        save();
-        // Appel backend
-        const [inId, outId] = cb.dataset.route.split('>');
-        fetch(API + '/api/mixer/route?in='+encodeURIComponent(inId)+'&out='+encodeURIComponent(outId)+'&v='+(cb.checked?1:0)).catch(()=>{});
-      };
-    });
-    tbody.querySelectorAll('button[data-vis-in]').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.dataset.visIn;
-        ST.vis_in[id] = !(ST.vis_in[id] !== false);
-        save(); buildMatrix();
-      };
-    });
-    tbody.querySelectorAll('button[data-vis-out]').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.dataset.visOut;
-        ST.vis_out[id] = !(ST.vis_out[id] !== false);
-        save(); buildMatrix();
-      };
-    });
-  }
-
-  // État des services
-  const SERVICES = [
-    {id:'sdr',    name:'SDR OF',        dot:'#22c55e', check: s => s.sdr_ok === true || s.radio === true, rel: () => fetch(API + '/api/sys/restart')},
-    {id:'kokostudio', name:'KoKoStudio ON', dot:'#22c55e', check: s => s.server_ok === true, rel: () => fetch(API + '/api/sys/restart')},
-    {id:'decodeur',   name:'Décodeur',      dot:'#22c55e', check: s => s.dec_ok === true, rel: () => fetch(API + '/api/sys/restart')},
-    {id:'mumble',     name:'Mumble',        dot:'#22c55e', check: s => s.mumble === true, rel: () => fetch(API + '/api/mixer/mumble?act=start')},
-    {id:'usb_icom',   name:'USB ICOM',      dot:'#22c55e', check: s => s.usb_icom === true, rel: () => fetch(API + '/api/sys/restart')},
-    {id:'audio',      name:'Audio',         dot:'#22c55e', check: s => s.audio_ok === true || s.ok === true, rel: () => fetch(API + '/api/sys/restart')},
-    {id:'usb_son',    name:'USB SON',       dot:'#22c55e', check: s => s.usb_son === true, rel: () => fetch(API + '/api/sys/restart')}
-  ];
-
-  function buildSvcGrid(){
-    const g = document.getElementById('svc-grid');
-    if(!g) return;
-    g.innerHTML = SERVICES.map(s =>
-      '<div class="svc-card" data-svc="'+s.id+'">' +
-        '<span><span class="svc-dot off"></span><span class="svc-name">'+s.name+'</span></span>' +
-        '<button class="svc-rel" data-rel="'+s.id+'">Relancer</button>' +
-      '</div>'
-    ).join('');
-    g.querySelectorAll('button[data-rel]').forEach(btn => {
-      btn.onclick = async () => {
-        const svc = SERVICES.find(x => x.id === btn.dataset.rel);
-        if(!svc) return;
-        btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ …';
-        try { await svc.rel(); } catch(e){}
-        let sec = 5;
-        const iv = setInterval(() => {
-          sec--; btn.textContent = '⏳ ' + sec + 's';
-          if(sec <= 0){ clearInterval(iv); btn.textContent = '✅ Relancé'; setTimeout(()=>{ btn.disabled=false; btn.textContent=old; }, 800); }
-        }, 1000);
-      };
-    });
-  }
-
-  async function pollSvc(){
-    try {
-      const r = await fetch(API + '/api/sys/svc').then(x=>x.json()).catch(()=>({}));
-      const svc = r.svc || {};
-      const s = {
-        sdr_ok:    svc.sdr === true,
-        server_ok: svc.studio === true,
-        dec_ok:    svc.dec === true,
-        mumble:    svc.mumble === true,
-        usb_icom:  svc.icom === true,
-        audio_ok:  svc.audio === true,
-        usb_son:   svc.snd === true
-      };
-      SERVICES.forEach(svc => {
-        const card = document.querySelector('.svc-card[data-svc="'+svc.id+'"]');
-        if(!card) return;
-        const dot = card.querySelector('.svc-dot');
-        const ok = !!svc.check(s);
-        dot.classList.toggle('on', ok);
-        dot.classList.toggle('off', !ok);
-      });
-    } catch(e){}
-  }
-
-  // VOX
-  function bindVox(){
-    const $ = id => document.getElementById(id);
-    const bind = (id, suf, fmt) => {
-      const el = $(id); if(!el) return;
-      el.oninput = () => { const v = $(id + suf); if(v) v.textContent = fmt(el.value); };
-    };
-    bind('vox-threshold','-v', v => v + ' dB');
-    bind('vox-delay','-v', v => v + ' ms');
-    bind('vox-hpf','-v', v => v + ' Hz');
-    const saveBtn = $('vox-save'), st = $('vox-status');
-    if(saveBtn){
-      saveBtn.onclick = async () => {
-        const cfg = {
-          vox_threshold: Number($('vox-threshold')?.value || -30),
-          vox_delay: Number($('vox-delay')?.value || 120),
-          vox_hpf: Number($('vox-hpf')?.value || 80),
-          vox_anticlick: !!$('vox-anticlick')?.checked
-        };
-        st.textContent = 'Enregistrement…';
-        try {
-          const r = await fetch(API + '/api/mixer/mb_cfg', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(cfg)}).then(x=>x.json());
-          st.textContent = r && r.ok ? '✅ Enregistré' : '❌ Erreur';
-        } catch(e) { st.textContent = '❌ Erreur réseau'; }
-        setTimeout(()=>{ st.textContent = ''; }, 2500);
-      };
-    }
-  }
-
-  function init(){
-    buildMatrix();
-    buildSvcGrid();
-    bindVox();
-    pollSvc();
-    setInterval(pollSvc, 2000);
-  }
-  document.addEventListener('DOMContentLoaded', init);
-  if(document.readyState !== 'loading') init();
-})();
-</script>
-</body></html>
+</script></body></html>

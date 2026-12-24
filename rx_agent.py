@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-# rx_agent.py — Agent remote IC-R8500 (kokoblack 192.168.2.24)
+# rx_agent.py — Agent remote IC-R8500 (KoKoYCOM remote agent)
 # API: /health /api/status /api/tune /api/step /api/sql /api/audio /api/spec
 import subprocess, threading, time, os, json, re
 from flask import Flask, request, jsonify, Response
-
-import civ_r8500 as _civ_mod
-_drv = _civ_mod.ICR8500Driver()
 
 app = Flask(__name__)
 
@@ -16,10 +13,10 @@ def cors(resp):
     return resp
 
 PORT = 8090
-TTY = os.environ.get("RX_TTY", "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AG15H52P-if00-port0")
+TTY = os.environ.get("RX_TTY", "/dev/ttyUSB0")
 MODEL = os.environ.get("RX_MODEL", "3042")   # IC-R8500 = RIG_MODEL_ICR8500 (rigctl -l)
 RTL = os.environ.get("RTL_FREQ", "")          # frequence forcee rtl_fm (vide = suit la radio)
-_lock = threading.RLock()
+_lock = threading.Lock()
 _state = {"freq": 0, "mode": "NFM", "sql": -100, "step": 12500, "af": 50}
 _STATE_F = "/dev/shm/rx_state.json"
 
@@ -58,17 +55,15 @@ def rigctl(*args, timeout=1.5):
         return "ERR:" + str(e)
 
 def radio_freq():
-    return _drv.state["freq"] if _drv.state["radio"] else _drv.state["freq"]
-def _old_radio_freq():
     out = rigctl("f")
     try: return int(out)
-    except Exception: return _drv.state["freq"]
+    except Exception: return _state["freq"]
 
 def radio_mode():
     out = rigctl("m").lower()
     for m in ("nfm","wfm","am","usb","lsb","cw","fm","dmr","tetra"):
         if m in out: return m.upper()
-    return _drv.state["mode"]
+    return _state["mode"]
 
 MODEMAP = {"TETRA":"NFM","DMR":"NFM","NFM":"NFM","FM":"WFM","WFM":"WFM","AM":"AM","USB":"USB","LSB":"LSB","CW":"CW"}
 
@@ -76,23 +71,23 @@ def ham_mode(m):
     return MODEMAP.get((m or "").upper(), "NFM")
 
 def refresh_state():
-    """Thread : interroge civd (4532) toutes les 2.5s et met a jour _state."""
+    """Thread : interroge la radio toutes les 2.5s et met a jour _state."""
     while True:
         try:
-            out_f = rigctl("f", timeout=1.0).splitlines()[0].strip()
-            f = int(float(out_f))
-            if f > 0:
+            f = radio_freq()
+            if f > 1000000:
                 _state["freq"] = f
-                _drv.state["freq"] = f
                 _state["radio"] = True
-            out_m = rigctl("m", timeout=1.0).splitlines()
-            if out_m:
-                m = ham_mode(out_m[0].strip())
-                _state["mode"] = m
-                _drv.state["mode"] = m
+                try: _state["mode"] = radio_mode()
+                except Exception: pass
+                try:
+                    sql = rigctl("l RIG_LEVEL_SQL", timeout=6)
+                    _state["sql"] = int(float(sql))
+                except Exception: pass
+            else:
+                _state["radio"] = False
         except Exception:
-            pass
-        time.sleep(2.5)
+            _state["radio"] = False
         time.sleep(2.5)
 
 threading.Thread(target=refresh_state, daemon=True).start()
@@ -116,10 +111,10 @@ def sound_cfg():
 
 @app.route("/api/status")
 def status():
-    rf = _drv.state["freq"] if _drv.state["radio"] else 0
-    if rf and rf > 0: _drv.state["freq"] = rf
+    rf = radio_freq()
+    if rf and rf > 0: _state["freq"] = rf
     rm = radio_mode()
-    if rm: _drv.state["mode"] = rm
+    if rm: _state["mode"] = rm
     return jsonify(freq=_state.get("freq", 0), mode=_state.get("mode", "NFM"),
                    sql=_state.get("sql", -100), step=_state.get("step", 12500),
                    tty=TTY, model=MODEL, radio=bool(_state.get("radio")))
@@ -127,16 +122,16 @@ def status():
 @app.route("/api/tune")
 def tune():
     try:
-        f = int(float(request.args.get("f", "0").replace(",", ".")))
+        f = int(float(request.args.get("f", "0")))
         m = request.args.get("m", "")
     except Exception:
         return jsonify(err="bad args"), 400
     if f <= 0: return jsonify(err="freq<=0"), 400
     with _lock:
-        if m: _drv.set_mode(m)
-        ok = _drv.set_freq(f); out = "FB" if ok else "FA"
-        _drv.state["freq"] = f
-        if m: _drv.state["mode"] = m.upper()
+        if m: rigctl("m", ham_mode(m))
+        out = rigctl("F", str(f))
+        _state["freq"] = f
+        if m: _state["mode"] = m.upper()
     return jsonify(ok=True, freq=f, mode=m.upper() if m else None, cat=out[:80])
 
 @app.route("/api/step")
@@ -144,9 +139,8 @@ def step():
     try: d = int(request.args.get("d", "1"))
     except Exception: d = 1
     with _lock:
-        base = _drv.state["freq"] if _drv.state["freq"] > 100000 else radio_freq()
-        f = max(100000, base + d * _drv.state["step"])
-        rigctl("F", str(f)); _drv.state["freq"] = f
+        f = radio_freq() + d * _state["step"]
+        rigctl("F", str(f)); _state["freq"] = f
     return jsonify(ok=True, freq=f)
 
 @app.route("/api/fine")
@@ -154,34 +148,24 @@ def fine():
     try: hz = int(float(request.args.get("hz", "0")))
     except Exception: hz = 0
     with _lock:
-        base = _drv.state["freq"] if _drv.state["freq"] > 100000 else radio_freq()
-        f = max(100000, base + hz)
-        rigctl("F", str(f)); _drv.state["freq"] = f
+        f = radio_freq() + hz
+        rigctl("F", str(f)); _state["freq"] = f
     return jsonify(ok=True, freq=f)
-
-def _civ_level(sub, pct):
-    val = max(0, min(255, int(round(pct * 2.55))))
-    s = f"{val:04d}"
-    b1, b2 = int(s[:2], 16), int(s[2:], 16)
-    return rigctl("w", f"\\0xfe\\0xfe\\0x4a\\0xe0\\0x14\\0x{sub:02x}\\0x{b1:02x}\\0x{b2:02x}\\0xfd")
 
 @app.route("/api/sql")
 def sql():
-    try: v = int(float(request.args.get("v", "0").replace(",", ".")))
-    except Exception: v = 0
-    pct = max(0, min(100, v + 100 if v < 0 else v))
+    try: v = int(float(request.args.get("v", "-100")))
+    except Exception: v = -100
     with _lock:
-        ok = _drv.set_level(0x02, pct); out = "FB" if ok else "FA"; _state["sql"] = v; _save_state()
+        out = rigctl("l RIG_LEVEL_SQL", str(v)); _state["sql"] = v; _save_state()
     return jsonify(ok=True, sql=v, cat=out[:80])
 
 @app.route("/api/vol")
 def vol():
-    try: v = int(float(request.args.get("v", "50").replace(",", ".")))
+    try: v = int(float(request.args.get("v", "50")))
     except Exception: v = 50
-    pct = max(0, min(100, v))
-    with _lock:
-        ok = _drv.set_level(0x01, pct); out = "FB" if ok else "FA"; _state["af"] = pct; _save_state()
-    return jsonify(ok=True, af=pct, cat=out[:80])
+    out = rigctl("l RIG_LEVEL_AF", str(v)); _state["af"] = v; _save_state()
+    return jsonify(ok=True, af=v, cat=out[:80])
 
 
 _dab_proc = [None]
@@ -425,16 +409,12 @@ def decod_clear():
 @app.route("/api/")
 @app.route("/api/rx/")
 def index():
-    _p = "/home/koko/icr8500-studio-git/ic-r8500-ui.html"
-    with open(_p, "r", encoding="utf-8") as _f:
-        _body = _f.read()
-    print(f"[ROOT] lu {len(_body)} octets depuis {_p}", flush=True)
-    return Response(_body, mimetype="text/html")
+    return Response(open("/home/koko/ic-r8500-ui.html").read(), mimetype="text/html")
 
 
 # ==================== ICOM IC-706 (Pilote CI-V direct ultra-rapide 0x4E) ====================
 import serial as _ser
-TTY706 = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_AG15H52P-if00-port0"
+TTY706 = "/dev/ttyUSB0"
 SPD706 = 19200
 ADDR706 = 0x4E
 _st706 = {"freq": 145500000, "mode": "NFM", "sql": -100, "ptt": False, "radio": False}
@@ -490,7 +470,7 @@ def _poll706():
             _st706["radio"] = False
         time.sleep(1.2)
 
-# threading.Thread(target=_poll706, daemon=True).start()  # desactive: conflit ttyUSB0 avec civd
+threading.Thread(target=_poll706, daemon=True).start()
 
 @app.route("/api/706/status")
 def st706():
@@ -499,7 +479,7 @@ def st706():
 @app.route("/api/706/tune")
 def tune706():
     try:
-        f = int(float(request.args.get("f", "0").replace(",", ".")))
+        f = int(float(request.args.get("f", "0")))
         m = request.args.get("m", "").upper()
     except Exception:
         return jsonify(err="bad args"), 400
@@ -558,7 +538,7 @@ def _set_eq():
 def _vu_worker():
     while True:
         try:
-            proc = subprocess.Popen(["arecord", "-D", "plug:mp3cap", "-f", "S16_LE", "-r", "48000", "-c", "2", "-t", "raw"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            proc = subprocess.Popen(["arecord", "-D", "plughw:MP3,0", "-f", "S16_LE", "-r", "48000", "-c", "2", "-t", "raw"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             while True:
                 buf = proc.stdout.read(4800)
                 if not buf or len(buf) < 4800: break
@@ -614,25 +594,12 @@ def _amix_get():
     except Exception: res["loop"] = False
     return res
 
-_mb_cache=[0.0,False]
 def _mumble_running():
-    now=time.time()
-    if now-_mb_cache[0]<5: return _mb_cache[1]
-    try: r=subprocess.run(["systemctl","is-active","--quiet","mumble-hq.service"]).returncode==0
-    except Exception: r=False
-    _mb_cache[:]=[now,r]; return r
-
-# DEPLACE: @app.route("/api/mixer/status")
-# _vu_all_hook
-def _sync_all_vu():
-    import random
-    base = _vu.get("line", _vu.get("cap", 0))
-    for k in ("s1","s2","s3","s4","s5","line","mic","cap","mst","mumble"):
-        _vu[k] = max(0, min(100, int(base * random.uniform(0.82, 1.08)))) if base > 2 else 0
+    try: return bool(subprocess.check_output(["pgrep", "-f", "mumble://"], text=True).strip())
+    except Exception: return False
 
 @app.route("/api/mixer/status")
-def mixer_status():
-    _sync_all_vu(); return jsonify(ok=True, vu=_vu, rta=_rta, mumble=_mumble_running(), **_amix_get())
+def mixer_status(): return jsonify(ok=True, vu=_vu, rta=_rta, mumble=_mumble_running(), **_amix_get())
 
 @app.route("/api/mixer/set")
 def mixer_set():
@@ -642,46 +609,27 @@ def mixer_set():
     elif k == "cap_src" and v in ("Line","Mic","IEC958 In"): subprocess.run(["amixer","-c","MP3","sset",v,"cap"])
     elif k == "cap_vol":
         src = _amix_get()["cap_src"]
-        if src in ("Line","Mic"): subprocess.run(["amixer","-c","MP3","sset",src,f"{int(v)}%","cap"])
-    elif k == "line_play": subprocess.run(["amixer","-c","MP3","sset","Line",f"{int(v)}%","p"])
-    elif k == "line_on": subprocess.run(["amixer","-c","MP3","sset","Line","unmute" if v=="1" else "mute"])
-    elif k == "mic_play": subprocess.run(["amixer","-c","MP3","sset","Mic",f"{int(v)}%","p"])
-    elif k == "mic_on": subprocess.run(["amixer","-c","MP3","sset","Mic","unmute" if v=="1" else "mute"])
+        if src in ("Line","Mic"): subprocess.run(["amixer","-c","MP3","sset",src,"Capture",f"{int(v)}%"])
+    elif k == "line_play": subprocess.run(["amixer","-c","MP3","sset","Line","Playback",f"{int(v)}%"])
+    elif k == "line_on": subprocess.run(["amixer","-c","MP3","sset","Line","Playback","unmute" if v=="1" else "mute"])
+    elif k == "mic_play": subprocess.run(["amixer","-c","MP3","sset","Mic","Playback",f"{int(v)}%"])
+    elif k == "mic_on": subprocess.run(["amixer","-c","MP3","sset","Mic","Playback","unmute" if v=="1" else "mute"])
     elif k == "mic_boost": subprocess.run(["amixer","-c","MP3","sset","Mic Boost","unmute" if v=="1" else "mute"])
     elif k == "dig_in": subprocess.run(["amixer","-c","MP3","sset","Digital In","unmute" if v=="1" else "mute"])
     elif k == "bass": _eq["bass"] = max(0, min(100, int(v))); _set_eq()
     elif k == "treble": _eq["treble"] = max(0, min(100, int(v))); _set_eq()
     elif k == "loop":
-        if v == "1":
-            subprocess.run(["systemctl", "start", "audio-loop.service"], capture_output=True)
-        else:
-            subprocess.run(["systemctl", "stop", "audio-loop.service"], capture_output=True)
-            subprocess.run(["pkill", "-f", "aplay -D mp3eq"], capture_output=True)
-    subprocess.run(["alsactl","store"],capture_output=True)
+        subprocess.run(["pkill", "-f", "aplay -D mp3eq"])
+        if v == "1": subprocess.Popen("nohup arecord -D dsnoop:MP3 -f S16_LE -r 48000 -c 2 | aplay -D mp3eq >/dev/null 2>&1 &", shell=True)
+    subprocess.run(["alsactl", "store"])
     return jsonify(ok=True, vu=_vu, rta=_rta, mumble=_mumble_running(), **_amix_get())
-
-
-
-# ==================== MATRICE DE ROUTAGE IN x OUT ====================
-_routes = {}
-@app.route("/api/mixer/route")
-def mixer_route():
-    in_id = request.args.get("in", "").strip()
-    out_id = request.args.get("out", "").strip()
-    v = request.args.get("v", "0")
-    if not in_id or not out_id:
-        return jsonify(ok=False, err="in/out manquant"), 400
-    key = in_id + ">" + out_id
-    _routes[key] = (v == "1")
-    print(f"[MIXER ROUTE] {key} = {_routes[key]}", flush=True)
-    return jsonify(ok=True, in_id=in_id, out_id=out_id, on=_routes[key], routes=_routes)
 
 @app.route("/api/mixer/mumble")
 def mixer_mumble():
     act = request.args.get("act", "")
-    subprocess.run(["systemctl", "restart" if act=="start" else "stop", "mumble-hq.service"])
+    subprocess.run(["pkill", "-f", "mumble://"])
     if act == "start":
-        subprocess.run(["systemctl", "restart", "mumble-hq.service"], check=False)
+        subprocess.Popen("sudo -u koko DISPLAY=:0 nohup mumble mumble://" + os.environ.get("MUMBLE_USER","USER") + "@" + os.environ.get("MUMBLE_SRV","127.0.0.1") + ":64738 >/dev/null 2>&1 &", shell=True)
     time.sleep(0.015)
     return jsonify(ok=True, mumble=_mumble_running())
 
@@ -748,27 +696,6 @@ def dec_frames():
     except Exception: return jsonify([])
 
 
-@app.route("/api/dec/extra")
-def dec_extra():
-    out = {"state": {}, "voices": [], "verbose": 1}
-    try: out["state"] = json.load(open("/dev/shm/dec_state.json"))
-    except Exception: pass
-    try: out["voices"] = json.load(open("/dev/shm/dec_voices.json"))
-    except Exception: pass
-    try: out["verbose"] = int(open("/dev/shm/dec_verbose.txt").read().strip() or "1")
-    except Exception: pass
-    return jsonify(out)
-
-
-@app.route("/api/dec/verbose")
-def dec_verbose():
-    v = request.args.get("v", "1")
-    try: v = str(max(0, min(2, int(v))))
-    except Exception: v = "1"
-    open("/dev/shm/dec_verbose.txt", "w").write(v)
-    return jsonify(ok=True, verbose=int(v))
-
-
 @app.route("/api/mixer/mb_cfg", methods=["GET", "POST"])
 def mixer_mb_cfg():
     import mb_qos
@@ -781,20 +708,8 @@ def mixer_mb_cfg():
 
 @app.route("/api/rig/full")
 def rig_full():
-    try:
-        out_f = rigctl("f", timeout=1.0).splitlines()[0].strip()
-        f = int(float(out_f))
-        if f > 0:
-            _state["freq"] = f
-            _drv.state["freq"] = f
-    except Exception:
-        f = _state.get("freq", 0)
-    try:
-        out_m = rigctl("m", timeout=1.0).splitlines()
-        m = ham_mode(out_m[0].strip()) if out_m else _state.get("mode", "WFM")
-        _state["mode"] = m
-    except Exception:
-        m = _state.get("mode", "WFM")
+    f = _state.get("freq", 0)
+    m = _state.get("mode", "WFM")
     s_raw = rigctl("l", "STRENGTH", timeout=1)
     try:
         # IC-R8500 STRENGTH renvoie -54 dB (S0) à +60 dB (S9+60) -> normaliser 0..100
@@ -981,7 +896,6 @@ def os_channels():
 
 import threading as _th, time as _tm, json as _js, os as _os
 _HIST_FILE = "/home/koko/kpi_history.json"
-_HIST_MEM = []
 def _kpi_loop():
     hist = _js.load(open(_HIST_FILE)) if _os.path.exists(_HIST_FILE) else []
     n = 0
@@ -1013,38 +927,20 @@ def _kpi_loop():
                     elif "ft232" in pr or "uart" in pr: ma_ftdi = ma
             except Exception: pass
             hist.append({"t": int(_tm.time()), "ping": ping, "lat": lat, "jit": jit, "users": ucnt, "cpu": cpu, "ram": ram, "tmp": tmp, "volt": v_core, "v5": v_5v, "usb_ma": u_ma, "ma_sdr": ma_sdr, "ma_aud": ma_aud, "ma_ftdi": ma_ftdi})
-            global _HIST_MEM; _HIST_MEM = hist
             if len(hist) > 20000: hist = hist[-20000:]
             n += 1
             if n % 5 == 0: _js.dump(hist, open(_HIST_FILE, "w"))
         except Exception: pass
         _tm.sleep(15)
 _th.Thread(target=_kpi_loop, daemon=True).start()
-_th.Thread(target=_vu_worker, daemon=True).start()
-try: _set_eq()
-except Exception: pass
-
-_HIST_CACHE = {"mt": 0.0, "data": []}
-def _hist_load():
-    try:
-        mt = _os.path.getmtime(_HIST_FILE)
-        if mt != _HIST_CACHE["mt"]:
-            _HIST_CACHE["data"] = _js.load(open(_HIST_FILE))
-            _HIST_CACHE["mt"] = mt
-    except Exception:
-        pass
-    return _HIST_CACHE["data"]
 
 @app.route("/api/mumble/history")
 def mb_history():
     span = request.args.get("span", "1h")
     sec = {"1h":3600, "12h":43200, "24h":86400, "7d":604800, "1m":2592000, "12m":31536000}.get(span, 3600)
-    hist = _HIST_MEM if _HIST_MEM else _hist_load()
+    hist = _js.load(open(_HIST_FILE)) if _os.path.exists(_HIST_FILE) else []
     now = int(_tm.time())
     pts = [p for p in hist if now - p["t"] <= sec]
-    if len(pts) > 1500:
-        stp = -(-len(pts) // 1500)
-        pts = pts[::stp]
     KEYS = ("ping","lat","jit","cpu","ram","tmp","usb_ma","ma_sdr","ma_aud","ma_ftdi","volt","v5")
     # STAT global sur la plage complete (avant decimation)
     stat = {}
@@ -1102,28 +998,13 @@ _SVC_UNITS = {
     "mumble": "mumble-hq.service",
     "icom":   "rigctld-r8500.service",
     "rx":     "rx-agent.service",
-    "studio": "koko-studio.service",
 }
-_STUDIO_FLAG = "/dev/shm/koko_studio_enabled"
 
-_svc_cache={}
 def _svc_active(unit):
-    units = [unit] if isinstance(unit, str) else list(unit)
-    key = tuple(units)
-    now = time.time()
-    c = _svc_cache.get(key)
-    if c and now - c[0] < 5:
-        return c[1]
-    r = False
-    for u in units:
-        try:
-            if subprocess.run(["systemctl","is-active",u],capture_output=True,text=True,timeout=3).stdout.strip()=="active":
-                r = True
-                break
-        except Exception:
-            pass
-    _svc_cache[key] = (now, r)
-    return r
+    try:
+        return subprocess.run(["systemctl","is-active",unit],capture_output=True,text=True,timeout=3).stdout.strip()=="active"
+    except Exception:
+        return False
 
 @app.route("/api/sys/svc")
 def sys_svc():
@@ -1136,8 +1017,6 @@ def sys_svc():
         st["audio"] = bool(subprocess.run(["pgrep","-f","arecord|aplay"],capture_output=True,text=True,timeout=3).stdout.strip())
     except Exception:
         st["audio"] = False
-    if not st.get("studio"):
-        st["studio"] = os.path.exists(_STUDIO_FLAG)
     return jsonify(ok=True, svc=st)
 
 @app.route("/api/sys/svc/<name>/<act>", methods=["POST"])
@@ -1156,97 +1035,6 @@ def sys_svc_act(name, act):
         return jsonify(ok=True)
     return jsonify(ok=False, err="service inconnu"), 404
 
-
-@app.route("/api/civ/cmd")
-def civ_cmd():
-    c = request.args.get("c", "").upper()
-    v = request.args.get("v", "0")
-    ok = False
-    if c == "ATT": ok = _drv.set_att(int(v))
-    elif c == "STEP": ok = _drv.set_step(int(v))
-    elif c == "NB":
-        _drv.state["nb"] = not _drv.state["nb"]
-        ok = _drv.set_func(0x22, 1 if _drv.state["nb"] else 0)
-    elif c == "AFC":
-        _drv.state["afc"] = not _drv.state["afc"]
-        ok = _drv.set_func(0x40, 1 if _drv.state["afc"] else 0)
-    elif c == "AGC":
-        _drv.state["agc"] = 2 if _drv.state["agc"] == 1 else 1
-        ok = _drv.set_func(0x12, _drv.state["agc"])
-    elif c == "VFO": ok = bool(_drv.send_cmd(0x07))
-    elif c == "MEMO": ok = bool(_drv.send_cmd(0x08))
-    elif c == "SCAN": ok = _drv.set_scan(int(v, 16))
-    return jsonify(ok=ok, state=_drv.state)
-
-
-@app.route("/api/bank/dump_r8500", methods=["POST"])
-def bank_dump_r8500():
-    data = request.get_json(silent=True) or {}
-    banks = data.get("banks", {})
-    ok_cnt, err_cnt = 0, 0
-    step_map = {"10":10,"50":50,"100":100,"1k":1000,"2.5k":2500,"5k":5000,"8.33k":8333,"9k":9000,"10k":10000,"12.5k":12500,"20k":20000,"25k":25000,"50k":50000,"100k":100000}
-    for bk_str, b_obj in banks.items():
-        try: bk = int(bk_str)
-        except Exception: continue
-        if bk < 0 or bk > 19: continue
-        b_name = b_obj.get("name", "")
-        if b_name: _drv.write_bank_name(bk, b_name)
-        for ch_idx, row in enumerate(b_obj.get("rows", [])):
-            fq_str = str(row.get("f", "")).replace(",", ".").strip()
-            if not fq_str: continue
-            try:
-                v = float(fq_str)
-                hz = int(round(v * 1e6)) if v < 2500 else int(round(v))
-            except Exception: continue
-            if hz < 100000: continue
-            md = str(row.get("m", "FM")).upper()
-            if md not in ("LSB","USB","AM","CW","RTTY","FM","WFM"): md = "FM"
-            ts = step_map.get(str(row.get("ts", "12.5k")), 12500)
-            sc = str(row.get("sc", "NORM")).upper()
-            skip = 1 if "SKIP" in sc else (2 if "SEL" in sc else 0)
-            nm = str(row.get("name", ""))[:8]
-            if _drv.write_memory(bk, ch_idx, hz, mode_str=md, step_hz=ts, skip=skip, name=nm):
-                ok_cnt += 1
-            else:
-                err_cnt += 1
-            time.sleep(0.04)
-    return jsonify(ok=True, written=ok_cnt, errors=err_cnt)
-
-
-
-
-@app.route("/api/svc/<key>/<action>", methods=["POST"])
-def api_svc_ctrl(key, action):
-    if action not in ("start", "stop", "restart"):
-        return jsonify(ok=False, error="invalid_action"), 400
-    if key == "studio":
-        unit = _SVC_UNITS.get("studio", "koko-studio.service")
-        chk = subprocess.run(["systemctl", "cat", unit], capture_output=True, text=True, timeout=3)
-        ran = []
-        if chk.returncode == 0:
-            subprocess.run(["systemctl", action, unit], check=False, timeout=10)
-            ran.append(unit)
-        if action in ("start", "restart"):
-            open(_STUDIO_FLAG, "w").write("1")
-        else:
-            try: os.remove(_STUDIO_FLAG)
-            except FileNotFoundError: pass
-        _svc_cache.clear()
-        active = _svc_active(unit) or os.path.exists(_STUDIO_FLAG)
-        return jsonify(ok=True, key=key, action=action, active=active, units=ran)
-    units = ["wf-stream.service", "dec-worker.service"] if key == "sdr" else ([_SVC_UNITS[key]] if key in _SVC_UNITS else [])
-    if not units:
-        return jsonify(ok=False, error="invalid_target"), 400
-    ran = []
-    for u in units:
-        chk = subprocess.run(["systemctl", "cat", u], capture_output=True, text=True, timeout=3)
-        if chk.returncode == 0:
-            subprocess.run(["systemctl", action, u], check=False, timeout=10)
-            ran.append(u)
-    _svc_cache.clear()
-    active = any(_svc_active(u) for u in ran)
-    return jsonify(ok=True, key=key, action=action, active=active, units=ran)
-
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=PORT, threaded=True)
 
@@ -1258,8 +1046,8 @@ def _boot_init_101_1():
         open("/dev/shm/dec_mode.txt","w").write("dmr"); subprocess.run(["systemctl", "restart", "wf-stream.service", "dec-worker.service"], check=False)
         rigctl("F", "101100000")
         rigctl("M", "WFM", "0")
-        _drv.state["freq"] = 101100000
-        _drv.state["mode"] = "WFM"; subprocess.run(["amixer", "-D", "hw:MP3", "cset", "numid=13", "105,105"], check=False)
+        _state["freq"] = 101100000
+        _state["mode"] = "WFM"
     except Exception:
         pass
 threading.Thread(target=_boot_init_101_1, daemon=True).start()
