@@ -3160,11 +3160,17 @@ window.rproWriteRig=async function(){
 
   async function pollSvc(){
     try {
-      const [st, mx] = await Promise.all([
-        fetch(API + '/api/status').then(r=>r.json()).catch(()=>({})),
-        fetch(API + '/api/mixer/status').then(r=>r.json()).catch(()=>({}))
-      ]);
-      const s = Object.assign({}, st, {mumble: !!(mx.mumble)});
+      const r = await fetch(API + '/api/sys/svc').then(x=>x.json()).catch(()=>({}));
+      const svc = r.svc || {};
+      const s = {
+        sdr_ok:    svc.sdr === true,
+        server_ok: svc.studio === true,
+        dec_ok:    svc.dec === true,
+        mumble:    svc.mumble === true,
+        usb_icom:  svc.icom === true,
+        audio_ok:  svc.audio === true,
+        usb_son:   svc.snd === true
+      };
       SERVICES.forEach(svc => {
         const card = document.querySelector('.svc-card[data-svc="'+svc.id+'"]');
         if(!card) return;
