@@ -334,6 +334,66 @@ body.opt-mode #opt-sdr-audio-bar { display: flex !important; }
   setTimeout(svcPoll, 800);
 })();
 </script>
+
+
+
+<style id="kokostudio-fixed-layout">
+/* kokostudio-fixed-layout */
+#cfg-panel, .card, .sdr, #wf-ctrls-pro {
+  box-sizing: border-box;
+  min-width: 0;
+  flex-shrink: 0;
+}
+#wf-cv, #au-wf {
+  display: block;
+  width: 100%;
+  height: 240px;
+  min-height: 240px;
+  max-height: 240px;
+  overflow: hidden;
+}
+#dec-rows, #civ-bus-list {
+  height: 180px;
+  min-height: 180px;
+  max-height: 180px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  resize: none;
+  font-variant-numeric: tabular-nums;
+}
+#wf-peak-readout, #wf-min-v, #wf-max-v {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+</style>
+<style id="kokostudio-wf-peak-lock">#wf-peak-readout{display:inline-block!important;width:27ch!important;min-width:27ch!important;max-width:27ch!important;flex:0 0 27ch!important;box-sizing:border-box!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;font-variant-numeric:tabular-nums!important;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;}</style>
+<style id="kokostudio-wf-peak-strict">#wf-peak-readout{display:inline-block!important;width:27ch!important;min-width:27ch!important;max-width:27ch!important;flex:0 0 27ch!important;box-sizing:border-box!important;font-family:"DejaVu Sans Mono",ui-monospace,monospace!important;font-variant-numeric:tabular-nums!important;text-align:right!important;white-space:pre!important;overflow:hidden!important;text-overflow:clip!important;contain:strict!important;}</style>
+<style id="kokostudio-peak-box-lock">
+#wf-peak-readout {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 220px !important;
+  min-width: 220px !important;
+  max-width: 220px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  padding: 0 8px !important;
+  flex: 0 0 220px !important;
+  box-sizing: border-box !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  contain: strict !important;
+}
+#wf-peak-readout * {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+</style>
 </head><body>
 <div style="max-width:100%;margin:8px auto;background:#111622;border:1px solid #2b3446;border-radius:8px;padding:8px 12px;font-family:monospace">
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1146,7 +1206,7 @@ setInterval(async ()=>{
     const bw=2.4/zm;
     for(let k=1;k<10;k++){ const x=W*k/10, f=(cF-bw/2+bw*k/10).toFixed(3); sx.fillText(f, x-22, H-3); }
     const pkF=(cF-1.2+2.4*pkI/u8.length).toFixed(4), pkDb=(-115+pkV*0.45).toFixed(1);
-    const rd=document.getElementById('wf-peak-readout'); if(rd) rd.textContent='PEAK AUTO: '+pkF+' MHz | '+pkDb+' dB';
+    const rd=document.getElementById('wf-peak-readout'); if(rd){const f=Number(pkF),d=Number(pkDb); if(Number.isFinite(f)&&Number.isFinite(d)){rd.textContent='PEAK '+f.toFixed(3).padStart(8)+'M|'+d.toFixed(1).padStart(6)+'dB';}} if(Number.isFinite(fN)&&Number.isFinite(dN)){rd.textContent='PEAK '+fN.toFixed(3).padStart(8,' ')+'M|'+dN.toFixed(1).padStart(6,' ')+'dB';}}
     wx.drawImage(wf,0,0,W,Hw-1,0,1,W,Hw-1); wx.putImageData(row,0,0);
   };
 })();
@@ -1379,6 +1439,174 @@ function setTabMode(isOpt){
 window.addEventListener('DOMContentLoaded', ()=>setTabMode(false));
 setTimeout(()=>setTabMode(false), 120);
 </script>
+
+
+
+
+<style id="kokostudio-peak-hard">
+#wf-peak-readout {
+  display: block !important;
+  width: 320px !important;
+  min-width: 320px !important;
+  max-width: 320px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  line-height: 24px !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  flex: 0 0 320px !important;
+  font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  contain: strict !important;
+}
+</style>
+<script id="kokostudio-peak-guard">
+(function(){
+  var last = "";
+  function freeze(){
+    var el = document.getElementById("wf-peak-readout");
+    if(!el) return;
+    if(el.children.length){
+      el.textContent = (el.textContent || "").replace(/\s+/g, " ").trim();
+    }
+    var t = (el.textContent || "").replace(/ /g, " ");
+    if(t !== last){
+      last = t;
+      el.style.width = "320px";
+      el.style.minWidth = "320px";
+      el.style.maxWidth = "320px";
+      el.style.flex = "0 0 320px";
+    }
+  }
+  setInterval(freeze, 300);
+})();
+</script>
+<style id="kokostudio-wf-btn-lock">
+#wf-peak-readout {
+width: 280px !important;
+min-width: 280px !important;
+max-width: 280px !important;
+flex: 0 0 280px !important;
+box-sizing: border-box !important;
+overflow: hidden !important;
+}
+#btn-wf-play,
+[id*="wf-play"],
+button[onclick*="wf"] {
+flex: 0 0 110px !important;
+width: 110px !important;
+min-width: 110px !important;
+max-width: 110px !important;
+white-space: nowrap !important;
+overflow: hidden !important;
+text-overflow: ellipsis !important;
+margin-left: 0 !important;
+margin-right: 0 !important;
+}
+#wf-peak-readout ~ button,
+#wf-peak-readout + button {
+flex: 0 0 110px !important;
+width: 110px !important;
+min-width: 110px !important;
+max-width: 110px !important;
+}
+</style>
+<style id="kokostudio-wf-grid-lock">
+#wf-peak-readout, #btn-wf-play {
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+#wf-peak-readout {
+  grid-column: 2 !important;
+  width: 280px !important;
+  min-width: 280px !important;
+  max-width: 280px !important;
+  justify-self: start !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#btn-wf-play {
+  grid-column: 3 !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  justify-self: start !important;
+  white-space: nowrap !important;
+}
+.kokostudio-wf-bar-locked {
+  display: grid !important;
+  grid-template-columns: max-content 284px 116px 1fr !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+</style>
+<script id="kokostudio-wf-grid-js">
+(function(){
+  function lockBar(){
+    var pk = document.getElementById('wf-peak-readout');
+    if(!pk || !pk.parentElement) return;
+    pk.parentElement.classList.add('kokostudio-wf-bar-locked');
+  }
+  lockBar();
+  setInterval(lockBar, 500);
+})();
+</script>
+<style id="kokostudio-num-lock">
+#wf-peak-readout{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-end!important;
+  width:295px!important;min-width:295px!important;max-width:295px!important;flex:0 0 295px!important;
+  box-sizing:border-box!important;overflow:hidden!important;white-space:pre!important;
+  font-family:"DejaVu Sans Mono",ui-monospace,monospace!important;font-variant-numeric:tabular-nums!important;
+}
+#btn-wf-play{flex:0 0 112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;}
+</style>
+<script id="kokostudio-num-lock-js">
+(function(){
+  function padNum(){
+    var el=document.getElementById("wf-peak-readout"); if(!el) return;
+    var t=(el.textContent||"").replace(/ /g," ");
+    var m=t.match(/([0-9]+(?:[.,][0-9]+)?)\s*MHz\s*\|\s*(-?[0-9]+(?:[.,][0-9]+)?)\s*dB/i);
+    if(!m) return;
+    var f=m[1].padStart(8," "), d=m[2].padStart(6," ");
+    var out="PEAK AUTO: "+f+" MHz | "+d+" dB";
+    if(el.textContent!==out) el.textContent=out;
+  }
+  setInterval(padNum, 200);
+})();
+</script>
+<style id="kokostudio-wf-anchor">
+/* Ancre le bouton Waterfall hors du flux variable */
+#wf-peak-readout {
+display: inline-block !important;
+width: 260px !important;
+min-width: 260px !important;
+max-width: 260px !important;
+overflow: hidden !important;
+text-overflow: clip !important;
+white-space: nowrap !important;
+font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+font-variant-numeric: tabular-nums !important;
+vertical-align: middle !important;
+}
+#btn-wf-play {
+position: relative !important;
+flex: 0 0 118px !important;
+width: 118px !important;
+min-width: 118px !important;
+max-width: 118px !important;
+white-space: nowrap !important;
+overflow: hidden !important;
+text-overflow: ellipsis !important;
+}
+</style>
 </body></html>
 
 
