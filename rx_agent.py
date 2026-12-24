@@ -624,6 +624,23 @@ def mixer_set():
     subprocess.run(["alsactl", "store"])
     return jsonify(ok=True, vu=_vu, rta=_rta, mumble=_mumble_running(), **_amix_get())
 
+
+
+# ==================== MATRICE DE ROUTAGE IN x OUT ====================
+_routes = {}
+@app.route("/api/mixer/route")
+def mixer_route():
+    in_id = request.args.get("in", "").strip()
+    out_id = request.args.get("out", "").strip()
+    v = request.args.get("v", "0")
+    if not in_id or not out_id:
+        return jsonify(ok=False, err="in/out manquant"), 400
+    key = in_id + ">" + out_id
+    _routes[key] = (v == "1")
+    # Journalisation (à relier plus tard à amixer / PulseAudio / pipes)
+    print(f"[MIXER ROUTE] {key} = {_routes[key]}")
+    return jsonify(ok=True, in_id=in_id, out_id=out_id, on=_routes[key], routes=_routes)
+
 @app.route("/api/mixer/mumble")
 def mixer_mumble():
     act = request.args.get("act", "")
